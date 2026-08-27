@@ -1330,13 +1330,39 @@
 // ---------- SUPABASE ----------
 const SUPABASE_URL = 'https://uuzngpwhmghjqijetjrs.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_jll0aCH2y66E9AkgvjNtdA_tCs4NCXR';
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const supabase = (window.supabase && window.supabase.createClient)
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+  : null;
 
 // key (localStorage) -> tablo adı (Supabase)
 const TABLE_MAP = {
   news:'news', announcements:'announcements', management:'management',
   team:'team', ticker:'ticker', tarihce:'tarihce', photos:'photos'
 };
+
+// Admin giriş bağlantısı: hiçbir senkron hatadan etkilenmemesi için en erken bağlanır.
+document.addEventListener('DOMContentLoaded', function(){
+  var lnk = document.getElementById('adminLink');
+  if(lnk){
+    lnk.addEventListener('click', function(e){
+      e.preventDefault();
+      if(typeof isLoggedIn === 'function' && isLoggedIn()){
+        openAdminPanel();
+      } else {
+        var lo = document.getElementById('loginOverlay');
+        if(lo){
+          lo.classList.add('open');
+          var le = document.getElementById('loginError');
+          if(le) le.style.display = 'none';
+          var lu = document.getElementById('loginUser');
+          var lp = document.getElementById('loginPass');
+          if(lu) lu.value = '';
+          if(lp) lp.value = '';
+        }
+      }
+    });
+  }
+});
 
 // ---------- DATA ----------
 const DEFAULT_NEWS = [
@@ -1525,6 +1551,7 @@ document.getElementById('tarihceContent').innerHTML = tarihceText;
 const MIGRATED_KEY = 'sirnak_migrated';
 
 async function fetchTable(tableName, mapFn){
+  if(!supabase) return null;
   const { data, error } = await supabase.from(tableName).select('*').order('created_at', {ascending:false});
   if(error) return null;
   return data;
@@ -1688,18 +1715,6 @@ const loginOverlay = document.getElementById('loginOverlay');
 const adminOverlay = document.getElementById('adminOverlay');
 const loginError = document.getElementById('loginError');
 
-document.getElementById('adminLink').addEventListener('click', (e)=>{
-  e.preventDefault();
-  if(isLoggedIn()){
-    openAdminPanel();
-  } else {
-    loginOverlay.classList.add('open');
-    loginError.style.display = 'none';
-    document.getElementById('loginUser').value = '';
-    document.getElementById('loginPass').value = '';
-  }
-});
-
 document.getElementById('loginSubmit').addEventListener('click', ()=>{
   const u = document.getElementById('loginUser').value.trim();
   const p = document.getElementById('loginPass').value.trim();
@@ -1708,6 +1723,11 @@ document.getElementById('loginSubmit').addEventListener('click', ()=>{
     return;
   }
   loginError.style.display = 'none';
+  if(!supabase){
+    loginError.textContent = 'Supabase bağlantısı yüklenemedi. İnternet/CDN erişimini kontrol edin.';
+    loginError.style.display = 'block';
+    return;
+  }
   const btn = document.getElementById('loginSubmit');
   btn.disabled = true;
   supabase.auth.signInWithPassword({ email: u, password: p })
