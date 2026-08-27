@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Şırnak FK | Resmi Web Sitesi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary: #ff7600;
+    --primary-dark: #e66a00;
+    --crimson: #d63031;
+    --crimson-bright: #ff3b3b;
+    --ink: #070d19;
+    --ink-light: #0f1a30;
+    --stone: #111d35;
+    --stone-2: #172642;
+    --paper: #f8f9fa;
+    --mist: #9bb0cf;
+    --line: rgba(255,118,0,0.12);
+    --radius: 6px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--ink);
+    color:var(--paper);
+    font-family:'Lexend Deca',sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important;}
+  }
+  a{color:inherit; text-decoration:none;}
+  ul{list-style:none;}
+  button{font-family:inherit; cursor:pointer;}
+  img,svg{display:block; max-width:100%;}
+  .wrap{max-width:1200px; margin:0 auto; padding:0 24px;}
+
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:12px 28px;
+    font-family:'Lexend Deca',sans-serif;
+    font-size:13px; font-weight:600;
+    letter-spacing:0.02em;
+    border-radius:var(--radius);
+    border:1px solid transparent;
+    transition:all .2s ease;
+  }
+  .btn:active{ transform:scale(0.97); }
+  .btn-solid{ background:var(--crimson); color:var(--paper); }
+  .btn-solid:hover{ background:var(--crimson-bright); box-shadow:0 4px 15px rgba(214,48,49,0.4); }
+  .btn-ghost{ border-color:rgba(248,249,250,0.3); color:var(--paper); }
+  .btn-ghost:hover{ border-color:var(--primary); color:var(--primary); background:rgba(255,118,0,0.05); }
+  .btn-dark{ background:var(--primary); color:var(--ink); }
+  .btn-dark:hover{ background:#ff9133; box-shadow:0 4px 15px rgba(255,118,0,0.4); }
+  .btn:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-visible{
+    outline:2px solid var(--primary); outline-offset:3px;
+  }
+
+  /* ---------- HEADER ---------- */
+  header{
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    background:rgba(7,13,25,0.92);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+    transition:box-shadow .25s ease;
+  }
+  header.scrolled{ box-shadow:0 2px 20px rgba(0,0,0,0.4); }
+  .nav-row{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 24px;
+    max-width:1200px; margin:0 auto;
+    height:70px;
+  }
+  .brand{ display:flex; align-items:center; gap:12px; }
+  .crest{
+    width:44px; height:44px;
+    border-radius:50%;
+    border:2px solid var(--primary);
+    object-fit:contain;
+    flex-shrink:0;
+    transition:transform .3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    padding:2px;
+    background:#ffffff;
+  }
+  .brand:hover .crest{
+    transform:scale(1.1) rotate(8deg);
+  }
+  .brand-text .t1{ font-size:18px; font-weight:700; color:var(--paper); letter-spacing:-0.01em; }
+  .brand-text .t2{ font-size:10px; font-weight:400; color:var(--mist); letter-spacing:0.02em; text-transform:uppercase; }
+
+  nav.primary{ display:flex; gap:6px; align-items:center; }
+  nav.primary > li{ position:relative; }
+  nav.primary > li > a{
+    font-size:13px; font-weight:500; color:var(--mist);
+    padding:8px 14px; border-radius:var(--radius);
+    transition:color .2s ease, background .2s ease;
+    display:flex; align-items:center; gap:4px;
+  }
+  nav.primary > li > a:hover, nav.primary > li > a.active{ color:var(--paper); background:rgba(255,118,0,0.08); }
+  nav.primary > li > a .arrow{ font-size:8px; transition:transform .2s; }
+  nav.primary > li:hover > a .arrow{ transform:rotate(180deg); }
+
+  .dropdown{
+    position:absolute; top:calc(100% + 6px); left:50%; transform:translateX(-50%);
+    background:var(--stone); border:1px solid var(--line); border-radius:var(--radius);
+    min-width:200px; padding:8px 0;
+    box-shadow:0 8px 24px rgba(0,0,0,0.4);
+    opacity:0; visibility:hidden; transform:translateX(-50%) translateY(6px);
+    transition:all .2s ease;
+    z-index:10;
+  }
+  nav.primary > li:hover .dropdown{
+    opacity:1; visibility:visible; transform:translateX(-50%) translateY(0);
+  }
+  .dropdown a{
+    display:block; padding:8px 18px; font-size:13px; color:var(--mist);
+    transition:color .15s, background .15s;
+  }
+  .dropdown a:hover{ color:var(--paper); background:rgba(255,118,0,0.08); }
+
+  .hamburger{
+    display:none; flex-direction:column; gap:5px; background:none; border:none; padding:8px;
+  }
+  .hamburger span{ width:22px; height:2px; background:var(--paper); transition:.25s ease; }
+  .hamburger.open span:nth-child(1){ transform:translateY(7px) rotate(45deg); }
+  .hamburger.open span:nth-child(2){ opacity:0; }
+  .hamburger.open span:nth-child(3){ transform:translateY(-7px) rotate(-45deg); }
+
+  .mobile-menu{
+    display:none; position:fixed; inset:0; top:70px;
+    background:var(--ink); z-index:99;
+    padding:24px;
+    flex-direction:column; gap:0;
+    transform:translateX(100%); transition:transform .3s ease;
+  }
+  .mobile-menu.open{ display:flex; transform:translateX(0); }
+  .mobile-menu a{
+    font-size:16px; font-weight:500;
+    padding:14px 0; border-bottom:1px solid var(--line); color:var(--paper);
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    min-height:100vh;
+    display:flex; align-items:center;
+    padding-top:70px;
+    background:
+      radial-gradient(ellipse at 20% 0%, rgba(255,118,0,0.12), transparent 55%),
+      radial-gradient(ellipse at 80% 80%, rgba(214,48,49,0.08), transparent 60%),
+      linear-gradient(180deg, #0a1122 0%, #070d19 100%);
+    overflow:hidden;
+  }
+  .hero::before{
+    content:'';
+    position:absolute; inset:0;
+    background-image:
+      repeating-linear-gradient(90deg, rgba(255,118,0,0.02) 0px, rgba(255,118,0,0.02) 1px, transparent 1px, transparent 64px),
+      repeating-linear-gradient(0deg, rgba(255,118,0,0.02) 0px, rgba(255,118,0,0.02) 1px, transparent 1px, transparent 64px);
+    pointer-events:none;
+  }
+  .beam{
+    position:absolute; top:-20%; width:280px; height:150%;
+    background:linear-gradient(180deg, rgba(255,118,0,0.15), transparent 70%);
+    transform:rotate(20deg);
+    filter:blur(10px);
+    animation:sweep 12s ease-in-out infinite;
+    pointer-events:none;
+  }
+  .beam.b2{ animation-delay:4s; opacity:0.5; }
+  @keyframes sweep{
+    0%,100%{ left:-15%; opacity:0.2; }
+    50%{ left:75%; opacity:0.5; }
+  }
+  .hero-inner{
+    display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:center;
+    max-width:1200px; margin:0 auto; padding:0 24px;
+    width:100%;
+  }
+  .hero-content{ position:relative; z-index:2; }
+  .hero-content .eyebrow{
+    font-size:12px; font-weight:600; letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--primary); margin-bottom:16px;
+    display:flex; align-items:center; gap:8px;
+    opacity:0; animation:riseIn .7s ease forwards; animation-delay:.15s;
+  }
+  .hero-content .eyebrow::before{ content:''; width:20px; height:2px; background:var(--primary); }
+  .hero-content h1{
+    font-size:clamp(38px, 5vw, 62px);
+    font-weight:800; line-height:1.05; letter-spacing:-0.02em;
+    color:var(--paper); margin-bottom:20px;
+    text-shadow:0 10px 30px rgba(0,0,0,0.5);
+    opacity:0; animation:riseIn .8s ease forwards; animation-delay:.3s;
+  }
+  .hero-content h1 span{ color:var(--primary); }
+  .hero-content p{
+    font-size:15px; color:var(--mist); max-width:480px; margin-bottom:32px; line-height:1.7;
+    opacity:0; animation:riseIn .8s ease forwards; animation-delay:.45s;
+  }
+  .hero-ctas{ display:flex; gap:12px; flex-wrap:wrap;
+    opacity:0; animation:riseIn .8s ease forwards; animation-delay:.6s;
+  }
+  .hero-img{
+    position:relative; display:flex; justify-content:center; align-items:center;
+  }
+  .hero-img .placeholder{
+    width:100%; max-width:400px; aspect-ratio:3/4;
+    background:linear-gradient(160deg, var(--stone) 0%, var(--stone-2) 100%);
+    border-radius:12px; display:flex; align-items:center; justify-content:center;
+    font-size:80px; opacity:0.15;
+    border:1px solid var(--line);
+  }
+  .hero-strip{
+    margin-top:60px;
+    display:grid; grid-template-columns:repeat(4,1fr); gap:0;
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    opacity:0; animation:riseIn .8s ease forwards; animation-delay:.75s;
+  }
+  .hero-strip div{ padding:20px 8px; border-right:1px solid var(--line); text-align:center; }
+  .hero-strip div:last-child{ border-right:none; }
+  .hero-strip .num{ font-size:28px; font-weight:700; color:var(--primary); }
+  .hero-strip .lbl{ font-size:11px; color:var(--mist); text-transform:uppercase; letter-spacing:0.06em; margin-top:4px; }
+  @keyframes riseIn{ from{opacity:0; transform:translateY(18px);} to{opacity:1; transform:translateY(0);} }
+
+  /* ---------- SECTION SHARED ---------- */
+  section{ padding:80px 0; position:relative; }
+  section.alt{ background:var(--stone); }
+  .section-head{
+    display:flex; justify-content:space-between; align-items:flex-end; gap:20px;
+    margin-bottom:40px; flex-wrap:wrap;
+  }
+  .section-head .label{
+    font-size:12px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--primary); margin-bottom:8px;
+  }
+  .section-head h2{ font-size:clamp(28px,4vw,40px); font-weight:800; letter-spacing:-0.01em; color:var(--paper); }
+  .section-head p{ color:var(--mist); max-width:360px; font-size:14px; }
+  .section-head .link{
+    font-size:13px; font-weight:600; color:var(--primary);
+    display:flex; align-items:center; gap:6px;
+    transition:gap .2s;
+  }
+  .section-head .link:hover{ gap:10px; color:var(--paper); }
+
+  /* ---------- NEWS ---------- */
+  .news-row{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:24px;
+  }
+  .card{
+    background:var(--stone-2); border:1px solid var(--line);
+    border-radius:var(--radius);
+    display:flex; flex-direction:column; cursor:pointer;
+    overflow:hidden;
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .card:hover{
+    transform:translateY(-4px);
+    box-shadow:0 12px 32px rgba(255,118,0,0.12);
+    border-color:var(--primary);
+  }
+  .card-media{
+    height:180px; position:relative; overflow:hidden;
+    background:linear-gradient(135deg, var(--primary) 0%, var(--crimson) 100%);
+  }
+  .card-media::after{
+    content:''; position:absolute; inset:0;
+    background-image:repeating-linear-gradient(135deg, rgba(255,255,255,0.06) 0 2px, transparent 2px 14px);
+  }
+  .card-media::after{
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(to top, rgba(0,0,0,0.03), transparent);
+  }
+  .card-media .tag{
+    position:absolute; top:12px; left:12px;
+    font-size:10px; font-weight:600; letter-spacing:0.06em;
+    background:var(--ink); color:var(--primary); padding:4px 10px; text-transform:uppercase;
+    border-radius:3px;
+  }
+  .card-body{ padding:20px; display:flex; flex-direction:column; gap:8px; flex:1; }
+  .card-date{ font-size:12px; color:var(--mist); }
+  .card h3{ font-weight:700; font-size:16px; line-height:1.35; color:var(--paper); }
+  .card p{ color:var(--mist); font-size:13px; flex:1; }
+  .card-more{
+    font-size:12px; font-weight:600;
+    color:var(--primary); display:flex; align-items:center; gap:6px; margin-top:4px;
+    transition:gap .2s;
+  }
+  .card:hover .card-more{ gap:10px; color:var(--paper); }
+
+  /* ---------- DUYURULAR ---------- */
+  .strip-list{ display:flex; flex-direction:column; border-top:1px solid var(--line); }
+  .strip-item{
+    display:grid; grid-template-columns:110px 1fr auto; gap:20px; align-items:center;
+    padding:18px 4px; border-bottom:1px solid var(--line);
+    transition:background .2s ease;
+  }
+  .strip-item:hover{ background:rgba(255,118,0,0.04); }
+  .strip-item .date{ font-size:12px; color:var(--primary); font-weight:600; }
+  .strip-item .title{ font-weight:600; font-size:15px; color:var(--paper); }
+  .strip-item .cat{ font-size:11px; color:var(--mist); text-transform:uppercase; letter-spacing:0.06em; margin-top:2px; }
+  .strip-item .arrow{ color:var(--mist); font-size:18px; transition:transform .2s, color .2s; }
+  .strip-item:hover .arrow{ transform:translateX(4px); color:var(--primary); }
+
+  .ad-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  .ad-card{
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:24px;
+    background:var(--stone);
+    transition:box-shadow .2s ease, transform .2s ease;
+  }
+  .ad-card:hover{
+    transform:translateY(-3px);
+    box-shadow:0 8px 24px rgba(255,118,0,0.08);
+    border-color:var(--primary);
+  }
+  .ad-card .cat{ font-size:10px; font-weight:600; letter-spacing:0.08em; color:var(--primary); text-transform:uppercase; }
+  .ad-card h4{ font-size:16px; font-weight:700; margin:10px 0 6px; color:var(--paper); }
+  .ad-card p{ color:var(--mist); font-size:13px; margin-bottom:14px; }
+  .ad-card .meta{ font-size:11px; color:var(--mist); display:flex; justify-content:space-between; border-top:1px solid var(--line); padding-top:10px; }
+
+  /* ---------- SCOREBOARD ---------- */
+  .scoreboard{
+    background:linear-gradient(145deg, var(--stone), var(--ink));
+    border:1px solid var(--primary);
+    border-radius:var(--radius);
+    position:relative;
+    overflow:hidden;
+    box-shadow:0 15px 40px rgba(0,0,0,0.4);
+  }
+  .scoreboard::before{
+    content:''; position:absolute; inset:0;
+    background-image:repeating-linear-gradient(180deg, rgba(255,118,0,0.02) 0px, rgba(255,118,0,0.02) 1px, transparent 1px, transparent 3px);
+    pointer-events:none;
+  }
+  .sb-top{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:16px 24px; border-bottom:1px solid var(--line);
+    font-size:12px; font-weight:500; letter-spacing:0.06em; text-transform:uppercase; color:var(--mist);
+  }
+  .sb-top .live-dot{ width:7px; height:7px; border-radius:50%; background:var(--primary); display:inline-block; margin-right:8px; animation:blink 1.4s infinite; }
+  @keyframes blink{ 50%{ opacity:0.25; } }
+
+  .sb-main{
+    display:grid; grid-template-columns:1fr auto 1fr;
+    align-items:center; padding:40px 24px; gap:20px;
+  }
+  .sb-team{ text-align:center; }
+  .sb-team .badge-img{
+    width:80px; height:80px; margin:0 auto 12px;
+    border-radius:50%; background:var(--stone-2);
+    display:flex; align-items:center; justify-content:center;
+    font-size:28px; font-weight:700; color:var(--primary);
+    border:2px solid var(--primary);
+    box-shadow:0 8px 24px rgba(255,118,0,0.2);
+    transition:transform .3s ease;
+  }
+  .sb-team:hover .badge-img{
+    transform:scale(1.08) rotate(-4deg);
+  }
+  .sb-team h3{ font-size:20px; font-weight:700; color:var(--paper); }
+  .sb-team.rival .badge-img{
+    border-color:var(--mist); color:var(--mist);
+  }
+  .sb-team.rival:hover .badge-img{
+    transform:scale(1.08) rotate(4deg);
+  }
+  .sb-vs{ text-align:center; }
+  .sb-vs .vs-txt{ color:var(--mist); font-size:14px; font-weight:600; letter-spacing:0.1em; }
+  .sb-countdown{ display:flex; gap:8px; margin-top:12px; justify-content:center; }
+  .sb-countdown .u{ text-align:center; }
+  .sb-countdown .u .n{
+    font-size:26px; font-weight:700; color:var(--paper);
+    background:var(--stone-2); border:1px solid var(--line); padding:8px 6px; min-width:52px;
+    border-radius:4px; display:block;
+    box-shadow:inset 0 2px 4px rgba(0,0,0,0.3);
+  }
+  .sb-countdown .u .l{ font-size:10px; color:var(--mist); text-transform:uppercase; letter-spacing:0.08em; margin-top:4px; }
+
+  .sb-bottom{
+    display:grid; grid-template-columns:repeat(3,1fr);
+    border-top:1px solid var(--line);
+    font-size:12px;
+    background:rgba(0,0,0,0.15);
+  }
+  .sb-bottom div{ padding:16px 24px; border-left:1px solid var(--line); color:var(--mist); }
+  .sb-bottom div:first-child{ border-left:none; }
+  .sb-bottom strong{ color:var(--paper); display:block; margin-bottom:2px; font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:0.04em; }
+
+  /* ---------- STANDINGS ---------- */
+  .table-wrap{ overflow-x:auto; border:1px solid var(--line); border-radius:var(--radius); background:var(--stone); }
+  table{ width:100%; border-collapse:collapse; min-width:640px; }
+  thead th{
+    font-size:11px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase;
+    color:var(--mist); text-align:left; padding:14px 16px; border-bottom:2px solid var(--line);
+    background:rgba(0,0,0,0.2);
+  }
+  thead th.num, td.num{ text-align:center; }
+  tbody td{ padding:14px 16px; font-size:13px; border-bottom:1px solid var(--line); }
+  tbody td.team{ font-weight:600; color:var(--paper); }
+  tbody tr:last-child td{ border-bottom:none; }
+  tbody tr.us{ background:rgba(255,118,0,0.1); }
+  tbody tr.us td:first-child{ box-shadow:inset 3px 0 0 var(--primary); }
+  tbody tr.us td.team{ color:var(--primary); font-weight:700; }
+  tbody tr:hover:not(.us){ background:rgba(255,118,0,0.03); }
+
+  /* ---------- YÖNETİM / TAKIM ---------- */
+  .people-row{ display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+  .person{ text-align:left; }
+  .person .photo{
+    aspect-ratio:3/3.6;
+    background:linear-gradient(160deg, var(--stone-2), var(--stone));
+    border:1px solid var(--line);
+    position:relative; overflow:hidden;
+    margin-bottom:12px;
+    border-radius:var(--radius);
+    display:flex; align-items:center; justify-content:center;
+    transition:border-color .3s ease, box-shadow .3s ease;
+  }
+  .person:hover .photo{
+    border-color:var(--primary);
+    box-shadow:0 8px 24px rgba(255,118,0,0.12);
+  }
+  .person .photo::before{
+    content:'⚽'; font-size:36px; opacity:0.1;
+    transition:transform .4s ease, opacity .3s ease;
+  }
+  .person:hover .photo::before{ transform:scale(1.1); opacity:0.18; }
+  .person .photo::after{
+    content:attr(data-num); position:absolute; bottom:-10px; right:-2px;
+    font-size:72px; font-weight:800; color:rgba(255,118,0,0.04); line-height:1;
+    transition:color .3s;
+  }
+  .person:hover .photo::after{ color:rgba(255,118,0,0.08); }
+  .person h4{ font-size:15px; font-weight:700; color:var(--paper); }
+  .person .role{ font-size:11px; color:var(--primary); font-weight:600; text-transform:uppercase; letter-spacing:0.04em; margin-top:2px; }
+
+  /* ---------- GALERİ ---------- */
+  .gallery-grid{
+    display:grid; grid-template-columns:repeat(4,1fr); grid-auto-rows:130px; gap:10px;
+  }
+  .g-item{
+    position:relative; overflow:hidden; cursor:pointer;
+    background:linear-gradient(135deg, var(--stone-2) 0%, var(--stone) 100%);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    transition:all .3s ease;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .g-item:nth-child(3n+1){ grid-row:span 2; }
+  .g-item::before{ content:'📸'; font-size:24px; opacity:0.12; transition:all .3s; }
+  .g-item:hover::before{ transform:scale(1.15); opacity:0.25; }
+  .g-item::after{
+    content:attr(data-label); position:absolute; left:0; right:0; bottom:0;
+    text-align:center; padding:8px 0;
+    background:rgba(7,13,25,0.88);
+    backdrop-filter:blur(6px);
+    font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em;
+    color:var(--primary); opacity:0; transition:opacity .3s, transform .3s;
+    transform:translateY(10px);
+    border-top:1px solid var(--line);
+  }
+  .g-item:hover::after{ opacity:1; transform:translateY(0); color:var(--paper); }
+  .g-item:hover{ border-color:var(--primary); box-shadow:0 8px 24px rgba(255,118,0,0.15); }
+
+  /* ---------- İLETİŞİM ---------- */
+  .contact-grid{ display:grid; grid-template-columns:1fr 1.2fr; gap:48px; }
+  .contact-info .row{ display:flex; gap:14px; padding:16px 0; border-bottom:1px solid var(--line); }
+  .contact-info .row .k{ font-size:11px; font-weight:600; text-transform:uppercase; color:var(--primary); letter-spacing:0.06em; width:100px; flex-shrink:0; }
+  .contact-info .row .v{ font-size:14px; color:var(--mist); }
+  .social-row{ display:flex; gap:8px; margin-top:20px; }
+  .social-row a{
+    width:36px; height:36px; border:1px solid var(--line); border-radius:var(--radius);
+    display:flex; align-items:center; justify-content:center;
+    font-size:12px; font-weight:600; transition:all .2s;
+  }
+  .social-row a:hover{ border-color:var(--primary); color:var(--ink); background:var(--primary); }
+
+  form.contact-form{ display:flex; flex-direction:column; gap:14px; }
+  .form-row{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  label{ font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em; color:var(--mist); display:block; margin-bottom:6px; }
+  input, textarea{
+    width:100%; background:var(--stone-2); border:1px solid var(--line); color:var(--paper);
+    padding:12px 14px; font-family:'Lexend Deca',sans-serif; font-size:14px; transition:all .2s;
+    border-radius:var(--radius);
+  }
+  input:focus, textarea:focus{
+    outline:none; border-color:var(--primary);
+    box-shadow:0 0 0 3px rgba(255,118,0,0.15);
+  }
+  textarea{ resize:vertical; min-height:100px; }
+
+  /* ---------- FOOTER ---------- */
+  footer{ background:var(--ink); color:var(--paper); padding:60px 0 0; }
+  .footer-grid{ display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:40px; margin-bottom:40px; }
+  .footer-brand .footer-logo-row{ display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+  .footer-brand .footer-logo-row .crest{ width:38px; height:38px; border-radius:50%; }
+  .footer-brand .brand-text .t1{ font-size:18px; font-weight:700; color:var(--paper); }
+  .footer-brand .brand-text .t2{ font-size:10px; color:rgba(255,255,255,0.5); text-transform:uppercase; }
+  .footer-brand p{ color:rgba(255,255,255,0.5); font-size:13px; margin-top:12px; max-width:280px; }
+  .footer-col h5{ font-size:11px; font-weight:600; letter-spacing:0.08em; text-transform:uppercase; color:var(--primary); margin-bottom:14px; }
+  .footer-col a{ display:block; color:rgba(255,255,255,0.6); font-size:13px; padding:5px 0; transition:color .2s; }
+  .footer-col a:hover{ color:var(--paper); }
+  .footer-bottom{
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;
+    border-top:1px solid rgba(255,255,255,0.1); padding:20px 0;
+    font-size:11px; color:rgba(255,255,255,0.4);
+  }
+  .footer-marquee{
+    overflow:hidden; white-space:nowrap; padding:18px 0;
+    border-top:1px solid rgba(255,255,255,0.08);
+    margin-top:20px;
+  }
+  .footer-marquee span{
+    display:inline-block; font-size:clamp(40px,6vw,72px); font-weight:800;
+    color:rgba(255,255,255,0.04); letter-spacing:-0.02em;
+    animation:marquee 20s linear infinite;
+  }
+  @keyframes marquee{ from{transform:translateX(0);} to{transform:translateX(-50%);} }
+
+  /* ---------- MODAL ---------- */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(7,13,25,0.85); backdrop-filter:blur(6px);
+    z-index:200; display:none; align-items:flex-start; justify-content:center;
+    padding:60px 20px; overflow-y:auto;
+  }
+  .modal-overlay.open{ display:flex; }
+  .modal{
+    background:var(--stone); border:1px solid var(--primary); max-width:640px; width:100%;
+    animation:modalIn .3s ease;
+    border-radius:8px; overflow:hidden;
+    box-shadow:0 20px 50px rgba(0,0,0,0.5);
+  }
+  @keyframes modalIn{ from{opacity:0; transform:translateY(16px);} to{opacity:1; transform:translateY(0);} }
+  .modal-media{ height:200px; background:linear-gradient(135deg, var(--primary), var(--crimson)); position:relative; }
+  .modal-media::after{
+    content:''; position:absolute; inset:0;
+    background-image:repeating-linear-gradient(135deg, rgba(255,255,255,0.06) 0 2px, transparent 2px 14px);
+  }
+  .modal-close{
+    position:absolute; top:12px; right:12px; width:32px; height:32px;
+    background:var(--ink); border:1px solid var(--line); color:var(--paper); font-size:16px;
+    display:flex; align-items:center; justify-content:center;
+    border-radius:50%; transition:all .2s;
+  }
+  .modal-close:hover{ border-color:var(--primary); color:var(--primary); }
+  .modal-body{ padding:28px; }
+  .modal-body .card-date{ margin-bottom:8px; display:block; }
+  .modal-body h3{ font-size:22px; font-weight:700; margin-bottom:14px; color:var(--paper); }
+  .modal-body p{ color:var(--mist); font-size:14px; margin-bottom:12px; line-height:1.65; }
+
+  .toast{
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(120%);
+    background:var(--primary); color:var(--ink); padding:12px 24px;
+    font-size:13px; font-weight:600; z-index:300;
+    transition:transform .35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    border-radius:var(--radius);
+    box-shadow:0 10px 30px rgba(255,118,0,0.35);
+  }
+  .toast.show{ transform:translateX(-50%) translateY(0); }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width:980px){
+    nav.primary{ display:none; }
+    .hamburger{ display:flex; }
+    .hero-inner{ grid-template-columns:1fr; }
+    .hero-img{ display:none; }
+    .news-row{ grid-template-columns:1fr 1fr; }
+    .people-row{ grid-template-columns:1fr 1fr; }
+    .ad-grid{ grid-template-columns:1fr; }
+    .contact-grid{ grid-template-columns:1fr; gap:36px; }
+    .footer-grid{ grid-template-columns:1fr 1fr; }
+    .sb-main{ grid-template-columns:1fr; text-align:center; }
+    .sb-vs{ order:3; padding-top:16px; border-top:1px solid var(--line); margin-top:8px; }
+    .sb-countdown{ justify-content:center; }
+  }
+  @media (max-width:640px){
+    .wrap{ padding:0 16px; }
+    section{ padding:56px 0; }
+    .news-row{ grid-template-columns:1fr; }
+    .people-row{ grid-template-columns:1fr 1fr; }
+    .hero-strip{ grid-template-columns:1fr 1fr; row-gap:16px; }
+    .hero-strip div:nth-child(3){ border-right:none; }
+    .gallery-grid{ grid-template-columns:1fr 1fr; }
+    .footer-grid{ grid-template-columns:1fr 1fr; gap:24px; }
+    .strip-item{ grid-template-columns:1fr; gap:4px; }
+    .sb-bottom{ grid-template-columns:1fr; }
+    .sb-bottom div{ border-left:none; border-top:1px solid var(--line); }
+    .sb-bottom div:first-child{ border-top:none; }
+    .form-row{ grid-template-columns:1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header id="siteHeader">
+  <div class="nav-row">
+    <a href="#top" class="brand">
+      <img class="crest" src="assets/logo.png" alt="Şırnak FK">
+      <div class="brand-text">
+        <div class="t1">ŞIRNAK FK</div>
+        <div class="t2">Şırnak Futbol Kulübü</div>
+      </div>
+    </a>
+    <ul class="primary">
+      <li><a href="#top" class="active">Anasayfa</a></li>
+      <li>
+        <a href="#">Kulüp <span class="arrow">▾</span></a>
+        <div class="dropdown">
+          <a href="#yonetim">Yönetim Kurulu</a>
+          <a href="#takim">Teknik Ekip</a>
+          <a href="#iletisim">İletişim</a>
+        </div>
+      </li>
+      <li><a href="#haberler">Haberler</a></li>
+      <li><a href="#mac">Maç Merkezi</a></li>
+      <li><a href="#puan-durumu">Puan Durumu</a></li>
+      <li><a href="#takim">Sporcularımız</a></li>
+      <li><a href="#galeri">Medya</a></li>
+    </ul>
+    <div class="nav-actions">
+      <button class="hamburger" id="hamburgerBtn" aria-label="Menü">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#top">Anasayfa</a>
+  <a href="#yonetim">Yönetim Kurulu</a>
+  <a href="#takim">Teknik Ekip</a>
+  <a href="#haberler">Haberler</a>
+  <a href="#mac">Maç Merkezi</a>
+  <a href="#puan-durumu">Puan Durumu</a>
+  <a href="#takim">Sporcularımız</a>
+  <a href="#galeri">Medya</a>
+  <a href="#iletisim">İletişim</a>
+</div>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="beam"></div>
+    <div class="beam b2"></div>
+    <div class="hero-inner">
+      <div class="hero-content">
+        <div class="eyebrow">Sezon 2026 · Şırnak</div>
+        <h1>Şırnak'ın<br>Gururu <span>FK</span></h1>
+        <p>Şırnak FK, şehrin desteği ve takımın kararlılığıyla yeni sezona hazır. Hedefimiz sahada mücadele eden, şehrimizi gururla temsil eden bir kulüp olmak.</p>
+        <div class="hero-ctas">
+          <a href="#haberler" class="btn btn-solid">Haberleri Keşfet</a>
+          <a href="#yonetim" class="btn btn-ghost">Kulübümüz</a>
+          <a href="#mac" class="btn btn-ghost">Maç Merkezi</a>
+        </div>
+        <div class="hero-strip">
+          <div><div class="num">2023</div><div class="lbl">Kuruluş</div></div>
+          <div><div class="num">12</div><div class="lbl">Lig Sırası</div></div>
+          <div><div class="num">28</div><div class="lbl">Kadro</div></div>
+          <div><div class="num">4.200</div><div class="lbl">Stadyum Kapasitesi</div></div>
+        </div>
+      </div>
+      <div class="hero-img">
+        <div class="placeholder">⚽</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HABERLER -->
+  <section class="alt" id="haberler">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="label">Haberler</div>
+          <h2>Son Haberler</h2>
+        </div>
+        <a href="#" class="link">Tüm Haberler →</a>
+      </div>
+      <div class="news-row" id="newsRow"></div>
+    </div>
+  </section>
+
+  <!-- DUYURULAR -->
+  <section id="duyurular">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="label">Duyurular</div>
+          <h2>Kulüpten Duyurular</h2>
+        </div>
+      </div>
+      <div class="strip-list" id="announceList"></div>
+    </div>
+  </section>
+
+  <!-- İLANLAR -->
+  <section class="alt" id="ilanlar">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="label">İlanlar</div>
+          <h2>Güncel İlanlar</h2>
+        </div>
+      </div>
+      <div class="ad-grid" id="adGrid"></div>
+    </div>
+  </section>
+
+  <!-- SONRAKI MAÇ -->
+  <section id="mac">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="label">Maç Merkezi</div>
+          <h2>Sonraki Maç</h2>
+        </div>
+      </div>
+      <div class="scoreboard">
+        <div class="sb-top">
+          <span><span class="live-dot"></span>Yaklaşan Karşılaşma</span>
+          <span id="matchDateLabel">—</span>
+        </div>
+        <div class="sb-main">
+          <div class="sb-team">
+            <div class="badge-img">ŞFK</div>
+            <h3>Şırnak FK</h3>
+          </div>
+          <div class="sb-vs">
+            <div class="vs-txt">VS</div>
+            <div class="sb-countdown" id="countdown">
+              <div class="u"><div class="n" id="cd-d">--</div><div class="l">Gün</div></div>
+              <div class="u"><div class="n" id="cd-h">--</div><div class="l">Saat</div></div>
+              <div class="u"><div class="n" id="cd-m">--</div><div class="l">Dk</div></div>
+              <div class="u"><div class="n" id="cd-s">--</div><div class="l">Sn</div></div>
+            </div>
+          </div>
+          <div class="sb-team rival">
+            <div class="badge-img">CZR</div>
+            <h3>Cizre Spor</h3>
+          </div>
+        </div>
+        <div class="sb-bottom">
+          <div><strong>Tarih &amp; Saat</strong>12 Eylül 2026 · 19:00</div>
+          <div><strong>Stadyum</strong>Şırnak Şehir Stadyumu</div>
+          <div><strong>Statü</strong>Ev Sahibi — Lig Maçı</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PUAN DURUMU -->
+  <section class="alt" id="puan-durumu">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="label">Lig · 2025/2026</div>
+          <h2>Puan Durumu</h2>
+        </div>
+        <p>Bölgesel Amatör Lig, 3. Grup güncel sıralaması.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="num">S</th>
+              <th>Takım</th>
+              <th class="num">O</th>
+              <th class="num">G</th>
+              <th class="num">B</th>
+              <th class="num">M</th>
+              <th class="num">AV</th>
+              <th class="num">P</th>
+            </tr>
+          </thead>
+          <tbody id="standingsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- YÖNETİM -->
+  <section id="yonetim">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="label">Yönetim</div>
+          <h2>Yönetim Kurulu</h2>
+        </div>
+      </div>
+      <div class="people-row" id="mgmtRow"></div>
+    </div>
+  </section>
+
+  <!-- TAKIM -->
+  <section class="alt" id="takim">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="label">Kadro</div>
+          <h2>Sporcularımız</h2>
+        </div>
+      </div>
+      <div class="people-row" id="teamRow"></div>
+    </div>
+  </section>
+
+  <!-- GALERİ -->
+  <section id="galeri">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="label">Medya</div>
+          <h2>Galeri</h2>
+        </div>
+        <a href="#" class="link">Tüm Galeri →</a>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+  </section>
+
+  <!-- İLETİŞİM -->
+  <section class="alt" id="iletisim">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <div class="label">İletişim</div>
+          <h2>Bize Ulaşın</h2>
+        </div>
+      </div>
+      <div class="contact-grid">
+        <div class="contact-info">
+          <div class="row"><div class="k">Adres</div><div class="v">Cumhuriyet Mah. Stadyum Cad. No:4, Şırnak</div></div>
+          <div class="row"><div class="k">Telefon</div><div class="v">0486 216 00 00</div></div>
+          <div class="row"><div class="k">E-posta</div><div class="v">info@sirnakfk.org.tr</div></div>
+          <div class="social-row">
+            <a href="#" aria-label="Instagram">IG</a>
+            <a href="#" aria-label="X">X</a>
+            <a href="#" aria-label="YouTube">YT</a>
+          </div>
+        </div>
+        <form class="contact-form" id="contactForm">
+          <div class="form-row">
+            <div><label for="fname">Ad Soyad</label><input id="fname" type="text" placeholder="Adınız Soyadınız" required></div>
+            <div><label for="femail">E-posta</label><input id="femail" type="email" placeholder="ornek@eposta.com" required></div>
+          </div>
+          <div class="form-row">
+            <div><label for="fphone">Telefon</label><input id="fphone" type="text" placeholder="0 (5xx) xxx xx xx"></div>
+            <div><label for="fsubject">Konu</label><input id="fsubject" type="text" placeholder="Mesaj konusu"></div>
+          </div>
+          <div><label for="fmsg">Mesaj</label><textarea id="fmsg" placeholder="Mesajınızı yazın..." required></textarea></div>
+          <button type="submit" class="btn btn-solid" style="align-self:flex-start;">Gönder</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo-row">
+          <img class="crest" src="assets/logo.png" alt="Şırnak FK">
+          <div class="brand-text">
+            <div class="t1">ŞIRNAK FK</div>
+            <div class="t2">Şırnak Futbol Kulübü</div>
+          </div>
+        </div>
+        <p>Şırnak'ın futbol kültürünü sahaya ve dijitale taşıyoruz. Kulüp, taraftar ve şehir — tek çatı altında.</p>
+      </div>
+      <div class="footer-col">
+        <h5>Hızlı Menü</h5>
+        <a href="#top">Anasayfa</a>
+        <a href="#yonetim">Kulübümüz</a>
+        <a href="#takim">Sporcularımız</a>
+        <a href="#haberler">Haberler</a>
+      </div>
+      <div class="footer-col">
+        <h5>Kulüp</h5>
+        <a href="#mac">Maç Merkezi</a>
+        <a href="#puan-durumu">Puan Durumu</a>
+        <a href="#galeri">Medya</a>
+        <a href="#iletisim">İletişim</a>
+      </div>
+      <div class="footer-col">
+        <h5>Diğer</h5>
+        <a href="#" id="adminLink">Yönetim Paneli</a>
+        <a href="#ilanlar">İlanlar</a>
+        <a href="#duyurular">Duyurular</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Şırnak FK — Tüm hakları saklıdır.</span>
+      <span>Bu bir tıklanabilir mockup'tır — içerikler örnek amaçlıdır.</span>
+    </div>
+  </div>
+  <div class="footer-marquee">
+    <span>ŞIRNAK FK #BizŞırnakız #BizŞırnakız #BizŞırnakız #BizŞırnakız #BizŞırnakız #BizŞırnakız #BizŞırnakız #BizŞırnakız &nbsp; ŞIRNAK FK #BizŞırnakız #BizŞırnakız #BizŞırnakız #BizŞırnakız #BizŞırnakız #BizŞırnakız #BizŞırnakız #BizŞırnakız</span>
+  </div>
+</footer>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-media">
+      <button class="modal-close" id="modalClose" aria-label="Kapat">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const news = [
+  {tag:'Kulüp', date:'21 Ağustos 2026', title:"Şırnak FK'dan yeni sezon hazırlıkları", excerpt:'Teknik heyet, yeni sezon öncesi kamp programını açıkladı.', body:"Şırnak FK teknik direktörü ve yönetim kurulu, 2026/2027 sezonu hazırlıklarının Ağustos ayı ortasında başladığını duyurdu. Kamp döneminde kadroya üç yeni transfer katılması bekleniyor. Hazırlık maçları takvimi önümüzdeki hafta netleşecek."},
+  {tag:'Transfer', date:'18 Ağustos 2026', title:'Orta sahaya yeni takviye resmen kadroda', excerpt:'Kulüp, bölgesel ligden gelen genç orta saha oyuncusuyla 2 yıllık sözleşme imzaladı.', body:'Yönetim kurulu, geçtiğimiz sezon bölgesel ligde dikkat çeken genç orta saha oyuncusu ile iki yıllık sözleşme imzalandığını açıkladı. Oyuncu, çarşamba günü takım antrenmanına katılacak.'},
+  {tag:'Altyapı', date:'14 Ağustos 2026', title:'Genç yetenekler için seçmeler başlıyor', excerpt:'Altyapı kadrosunu güçlemek için U15 ve U17 seçmeleri düzenlenecek.', body:'Şırnak FK altyapı direktörlüğü, U15 ve U17 kategorilerinde yer almak isteyen gençler için seçme etkinliği düzenleyeceğini duyurdu. Başvurular kulüp binasından yapılabilecek.'}
+];
+
+const announcements = [
+  {date:'24.08.2026', title:'Perşembe günü açık antrenman', cat:'Antrenman'},
+  {date:'20.08.2026', title:'Taraftar kart yenileme süreci başladı', cat:'Duyuru'},
+  {date:'16.08.2026', title:'Deplasman bileti satışları hakkında', cat:'Maç'},
+  {date:'09.08.2026', title:'Kulüp binası yeni çalışma saatleri', cat:'Kulüp'}
+];
+
+const ads = [
+  {cat:'Sponsorluk', title:'Forma sponsoru arayışımız sürüyor', desc:'2026/2027 sezonu için forma göğüs sponsorluğu görüşmeleri devam ediyor.', date:'22.08.2026'},
+  {cat:'Kariyer', title:'Malzemeci pozisyonu için ilan', desc:'Teknik kadroya bağlı çalışacak tam zamanlı malzemeci arayışımız var.', date:'19.08.2026'},
+  {cat:'Bilet', title:'Sezonluk kombine kart satışta', desc:'Yeni sezon kombine kartları avantajlı fiyatlarla satışa çıktı.', date:'15.08.2026'}
+];
+
+const standings = [
+  {team:'Cizre Spor', o:5,g:4,b:1,m:0,av:'+9',p:13},
+  {team:'Silopi Gençlik', o:5,g:3,b:1,m:1,av:'+5',p:10},
+  {team:'İdil Belediye', o:5,g:3,b:0,m:2,av:'+2',p:9},
+  {team:'Şırnak FK', o:5,g:2,b:2,m:1,av:'+3',p:8, us:true},
+  {team:'Uludere 1990', o:5,g:2,b:1,m:2,av:'-1',p:7},
+  {team:'Beytüşşebap SK', o:5,g:1,b:1,m:3,av:'-4',p:4},
+  {team:'Güçlükonak GS', o:5,g:0,b:2,m:3,av:'-7',p:2}
+];
+
+const management = [
+  {name:'Mehmet Yılmaz', role:'Kulüp Başkanı'},
+  {name:'Ahmet Kaya', role:'Asbaşkan'},
+  {name:'Serpil Demir', role:'Genel Sekreter'},
+  {name:'Rojhat Aydın', role:'Mali İşler Sorumlusu'}
+];
+
+const team = [
+  {name:'Baran Öztürk', role:'Kaleci · #1'},
+  {name:'Emre Şahin', role:'Defans · #4'},
+  {name:'Diyar Aksoy', role:'Orta Saha · #8'},
+  {name:'Kerem Yıldız', role:'Forvet · #9'}
+];
+
+const gallery = [
+  'Maç Günü','Antrenman','Tribün','Kulüp','Kupa Töreni','Genç Takım','Sahaya Çıkış','Taraftar'
+];
+
+// ---------- RENDER ----------
+document.getElementById('newsRow').innerHTML = news.map((n,i)=>`
+  <article class="card" data-idx="${i}" tabindex="0">
+    <div class="card-media"><span class="tag">${n.tag}</span></div>
+    <div class="card-body">
+      <span class="card-date">${n.date}</span>
+      <h3>${n.title}</h3>
+      <p>${n.excerpt}</p>
+      <span class="card-more">Devamını Oku →</span>
+    </div>
+  </article>
+`).join('');
+
+document.getElementById('announceList').innerHTML = announcements.map(a=>`
+  <div class="strip-item">
+    <div class="date">${a.date}</div>
+    <div><div class="title">${a.title}</div><div class="cat">${a.cat}</div></div>
+    <div class="arrow">→</div>
+  </div>
+`).join('');
+
+document.getElementById('adGrid').innerHTML = ads.map(a=>`
+  <div class="ad-card">
+    <div class="cat">${a.cat}</div>
+    <h4>${a.title}</h4>
+    <p>${a.desc}</p>
+    <div class="meta"><span>${a.date}</span><span>Detay →</span></div>
+  </div>
+`).join('');
+
+document.getElementById('standingsBody').innerHTML = standings.map((s,i)=>`
+  <tr class="${s.us?'us':''}">
+    <td class="num">${i+1}</td>
+    <td class="team">${s.team}</td>
+    <td class="num">${s.o}</td>
+    <td class="num">${s.g}</td>
+    <td class="num">${s.b}</td>
+    <td class="num">${s.m}</td>
+    <td class="num">${s.av}</td>
+    <td class="num">${s.p}</td>
+  </tr>
+`).join('');
+
+document.getElementById('mgmtRow').innerHTML = management.map((m,i)=>`
+  <div class="person">
+    <div class="photo" data-num="${String(i+1).padStart(2,'0')}"></div>
+    <h4>${m.name}</h4>
+    <div class="role">${m.role}</div>
+  </div>
+`).join('');
+
+document.getElementById('teamRow').innerHTML = team.map((t,i)=>`
+  <div class="person">
+    <div class="photo" data-num="${String(i+1).padStart(2,'0')}"></div>
+    <h4>${t.name}</h4>
+    <div class="role">${t.role}</div>
+  </div>
+`).join('');
+
+document.getElementById('galleryGrid').innerHTML = gallery.map(g=>`<div class="g-item" data-label="${g}"></div>`).join('');
+
+// ---------- HEADER SCROLL ----------
+const header = document.getElementById('siteHeader');
+window.addEventListener('scroll', ()=>{
+  header.classList.toggle('scrolled', window.scrollY > 20);
+});
+
+// ---------- MOBILE MENU ----------
+const hamburgerBtn = document.getElementById('hamburgerBtn');
+const mobileMenu = document.getElementById('mobileMenu');
+hamburgerBtn.addEventListener('click', ()=>{
+  hamburgerBtn.classList.toggle('open');
+  mobileMenu.classList.toggle('open');
+});
+mobileMenu.querySelectorAll('a').forEach(a=>a.addEventListener('click', ()=>{
+  hamburgerBtn.classList.remove('open');
+  mobileMenu.classList.remove('open');
+}));
+
+// ---------- ACTIVE NAV ----------
+const navLinks = document.querySelectorAll('nav.primary > li > a');
+const sections = ['top','haberler','mac','puan-durumu'].map(id=>document.getElementById(id)).filter(Boolean);
+window.addEventListener('scroll', ()=>{
+  let current = 'top';
+  sections.forEach(s=>{ if(window.scrollY >= s.offsetTop - 140) current = s.id; });
+  navLinks.forEach(l=>l.classList.toggle('active', l.getAttribute('href') === '#'+current));
+});
+
+// ---------- NEWS MODAL ----------
+const overlay = document.getElementById('modalOverlay');
+const modalBody = document.getElementById('modalBody');
+document.getElementById('newsRow').addEventListener('click', (e)=>{
+  const card = e.target.closest('.card');
+  if(!card) return;
+  const n = news[card.dataset.idx];
+  modalBody.innerHTML = `
+    <span class="card-date">${n.date} · ${n.tag}</span>
+    <h3>${n.title}</h3>
+    <p>${n.body}</p>
+    <p style="color:var(--primary); font-size:12px; font-weight:600; letter-spacing:0.04em;">Bu içerik yönetim panelinden düzenlenebilir bir örnek metindir.</p>
+  `;
+  overlay.classList.add('open');
+});
+document.getElementById('modalClose').addEventListener('click', ()=> overlay.classList.remove('open'));
+overlay.addEventListener('click', (e)=>{ if(e.target === overlay) overlay.classList.remove('open'); });
+document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') overlay.classList.remove('open'); });
+
+// ---------- GALLERY CLICK -> TOAST ----------
+const toast = document.getElementById('toast');
+function showToast(msg){
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(()=> toast.classList.remove('show'), 2600);
+}
+document.getElementById('galleryGrid').addEventListener('click', (e)=>{
+  const item = e.target.closest('.g-item');
+  if(!item) return;
+  showToast('Galeri kategorisi: ' + item.dataset.label + ' — tam galeri admin panelinden yönetilir.');
+});
+
+// ---------- ADMIN LINK ----------
+document.getElementById('adminLink').addEventListener('click', (e)=>{
+  e.preventDefault();
+  showToast('Yönetim paneli akışı ayrı bir mockup olarak hazırlanabilir.');
+});
+
+// ---------- CONTACT FORM ----------
+document.getElementById('contactForm').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  showToast('Mesajınız alındı, en kısa sürede dönüş yapılacaktır.');
+  e.target.reset();
+});
+
+// ---------- COUNTDOWN ----------
+const matchDate = new Date();
+matchDate.setDate(matchDate.getDate() + 18);
+matchDate.setHours(19,0,0,0);
+document.getElementById('matchDateLabel').textContent = matchDate.toLocaleDateString('tr-TR', {day:'2-digit', month:'long', year:'numeric'});
+
+function tick(){
+  const diff = matchDate - new Date();
+  if(diff <= 0){ return; }
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor((diff % 86400000) / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  const s = Math.floor((diff % 60000) / 1000);
+  document.getElementById('cd-d').textContent = String(d).padStart(2,'0');
+  document.getElementById('cd-h').textContent = String(h).padStart(2,'0');
+  document.getElementById('cd-m').textContent = String(m).padStart(2,'0');
+  document.getElementById('cd-s').textContent = String(s).padStart(2,'0');
+}
+tick();
+setInterval(tick, 1000);
+</script>
+
+</body>
+</html>
