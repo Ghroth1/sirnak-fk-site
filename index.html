@@ -292,10 +292,16 @@
     flex: 1; text-align: center;
   }
   .match-team .team-logo {
-    width: 60px; height: 60px; object-fit: contain; padding: 4px;
-    background: #ffffff; border-radius: 50%; border: 1px solid var(--border-color);
+    width: 60px; height: 60px; object-fit: contain;
+    background: transparent;
   }
-  .match-team .team-logo.crest-logo { padding: 4px; }
+  .match-team .team-logo.crest-logo { background: transparent; border: none; }
+  .match-team .team-logo-placeholder {
+    width: 60px; height: 60px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--bg-main); border-radius: 50%; border: 1px solid var(--border-color);
+    font-family: 'Lexend Deca', sans-serif; font-size: 16px; font-weight: 700; color: var(--navy-muted);
+  }
   .match-team h4 { font-size: 15px; font-weight: 700; color: var(--navy-primary); }
   
   .match-score-info {
@@ -904,7 +910,7 @@
           </div>
           <div class="match-body">
             <div class="match-team">
-              <div class="badge">MS</div>
+              <div class="team-logo-placeholder">SİL</div>
               <h4>Silopi Gençlik</h4>
             </div>
             <div class="match-score-info">
@@ -943,7 +949,7 @@
               </div>
             </div>
             <div class="match-team">
-              <div class="team-logo" style="display:flex; align-items:center; justify-content:center; font-family:'Lexend Deca',sans-serif; font-size:18px; font-weight:700; color:var(--navy-muted);">CZR</div>
+              <div class="team-logo-placeholder">CZR</div>
               <h4>Cizre Spor</h4>
             </div>
           </div>
