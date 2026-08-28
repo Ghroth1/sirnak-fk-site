@@ -1330,7 +1330,7 @@
 // ---------- SUPABASE ----------
 const SUPABASE_URL = 'https://uuzngpwhmghjqijetjrs.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_jll0aCH2y66E9AkgvjNtdA_tCs4NCXR';
-const supabase = (window.supabase && window.supabase.createClient)
+const supabaseClient = (window.supabase && window.supabase.createClient)
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
   : null;
 
@@ -1426,10 +1426,10 @@ async function syncTableToSupabase(key, data){
   const table = TABLE_MAP[key];
   if(!table) return;
   try {
-    await supabase.from(table).delete().neq('id', 0);
+    await supabaseClient.from(table).delete().neq('id', 0);
     if(data && data.length){
       const rows = data.map(item => normalizeRow(table, item, key));
-      await supabase.from(table).insert(rows);
+      await supabaseClient.from(table).insert(rows);
     }
   } catch(e) {
     console.warn('Supabase sync hatası ('+table+'):', e);
@@ -1551,8 +1551,8 @@ document.getElementById('tarihceContent').innerHTML = tarihceText;
 const MIGRATED_KEY = 'sirnak_migrated';
 
 async function fetchTable(tableName, mapFn){
-  if(!supabase) return null;
-  const { data, error } = await supabase.from(tableName).select('*').order('created_at', {ascending:false});
+  if(!supabaseClient) return null;
+  const { data, error } = await supabaseClient.from(tableName).select('*').order('created_at', {ascending:false});
   if(error) return null;
   return data;
 }
@@ -1565,7 +1565,7 @@ async function seedIfEmpty(tableName, rows, toRows){
   if(!rows || rows.length === 0) return;
   try{
     const finalRows = toRows ? toRows(rows) : rows;
-    await supabase.from(t).insert(finalRows);
+    await supabaseClient.from(t).insert(finalRows);
   }catch(e){}
 }
 
@@ -1723,14 +1723,14 @@ document.getElementById('loginSubmit').addEventListener('click', ()=>{
     return;
   }
   loginError.style.display = 'none';
-  if(!supabase){
+  if(!supabaseClient){
     loginError.textContent = 'Supabase bağlantısı yüklenemedi. İnternet/CDN erişimini kontrol edin.';
     loginError.style.display = 'block';
     return;
   }
   const btn = document.getElementById('loginSubmit');
   btn.disabled = true;
-  supabase.auth.signInWithPassword({ email: u, password: p })
+  supabaseClient.auth.signInWithPassword({ email: u, password: p })
     .then(({ error })=>{
       btn.disabled = false;
       if(error){
