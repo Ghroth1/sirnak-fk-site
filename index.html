@@ -126,7 +126,11 @@
   .crest {
     width: 52px; height: 52px;
     object-fit: contain;
+    mix-blend-mode: multiply;
     transition: transform 0.3s ease;
+  }
+  .footer-crest {
+    mix-blend-mode: screen;
   }
   .brand:hover .crest { transform: scale(1.05) rotate(4deg); }
   .brand-text .t1 { font-size: 20px; font-weight: 800; color: var(--navy-primary); letter-spacing: -0.01em; }
@@ -236,6 +240,7 @@
     width: 240px; height: 240px;
     object-fit: contain;
     position: relative; z-index: 2;
+    mix-blend-mode: multiply;
     filter: drop-shadow(0 15px 30px rgba(15, 34, 64, 0.15));
     transition: transform 0.5s ease;
   }
@@ -294,8 +299,9 @@
   .match-team .team-logo {
     width: 60px; height: 60px; object-fit: contain;
     background: transparent;
+    mix-blend-mode: multiply;
   }
-  .match-team .team-logo.crest-logo { background: transparent; border: none; }
+  .match-team .team-logo.crest-logo { background: transparent; border: none; mix-blend-mode: multiply; }
   .match-team .team-logo-placeholder {
     width: 60px; height: 60px;
     display: flex; align-items: center; justify-content: center;
@@ -1090,7 +1096,7 @@
     <div class="footer-grid">
       <div class="footer-brand">
         <div class="footer-logo-row">
-          <img class="crest" src="assets/logo.png" alt="Şırnak Belediye Spor Logo">
+          <img class="crest footer-crest" src="assets/logo.png" alt="Şırnak Belediye Spor Logo">
           <div>
             <h4>ŞIRNAK BELEDİYE SPOR</h4>
             <div style="font-size:9.5px; font-weight:500; color:rgba(255,255,255,0.4); letter-spacing:0.15em; text-transform:uppercase;">Resmi Web Sitesi</div>
