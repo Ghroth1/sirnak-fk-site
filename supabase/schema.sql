@@ -1,5 +1,5 @@
 -- ============================================================
--- Şırnak FK — Supabase Şema Kurulumu
+-- Şırnak Belediyesi 73 Spor Kulübü — Supabase Şema Kurulumu
 -- SQL Editor'e yapıştırıp çalıştırın.
 --
 -- GÜVENLİK MODELİ:

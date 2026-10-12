@@ -1,5 +1,5 @@
 -- ============================================================
--- Şırnak FK — Storage Bucket Kurulumu
+-- Şırnak Belediyesi 73 Spor Kulübü — Storage Bucket Kurulumu
 -- Fotoğrafları depolamak için "clubphotos" adında public bucket.
 -- SQL Editor'e ikinci olarak yapıştırın.
 -- ============================================================

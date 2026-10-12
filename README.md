@@ -1,6 +1,6 @@
-# Şırnak Belediye Spor — Resmi Web Sitesi
+# Şırnak Belediyesi 73 Spor Kulübü — Resmi Web Sitesi
 
-Şırnak Belediye Spor'nün resmi web sitesi. Tek sayfalık, hafif ve Supabase ile bütünleşik bir sitedir: haberler, duyurular, maç merkezi, yönetim, tarihçe ve fotoğraf galerisi.
+Şırnak Belediyesi 73 Spor Kulübü'nün resmi web sitesi. Tek sayfalık, hafif ve Supabase ile bütünleşik bir sitedir: haberler, duyurular, maç merkezi, yönetim, tarihçe ve fotoğraf galerisi.
 
 ## İçindekiler
 

@@ -1,5 +1,5 @@
 // ============================================================
-// Şırnak FK — Supabase Yapılandırması
+// Şırnak Belediyesi 73 Spor Kulübü — Supabase Yapılandırması
 // Bu değerleri Supabase > Project Settings > API bölümden alın.
 // Supabase'in "publishable"/anon key'i frontend'de güvenle kullanılır.
 // ============================================================
