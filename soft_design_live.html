@@ -861,6 +861,99 @@
       margin-top: 4px;
     }
 
+    /* ---------- KADRO SLAYT (yanlarda oklar) ---------- */
+    .player-slider {
+      position: relative;
+    }
+
+    .player-track {
+      display: flex;
+      gap: 24px;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      scroll-snap-type: x mandatory;
+      padding: 4px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .player-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .player-track .player-card {
+      flex: 0 0 calc((100% - 72px) / 4);
+      scroll-snap-align: start;
+    }
+
+    .player-track.no-overflow .player-card {
+      flex: 1 1 0;
+    }
+
+    .slider-arrow {
+      position: absolute;
+      top: 42%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border-color);
+      background: var(--bg-card);
+      color: var(--navy-primary);
+      font-size: 22px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 4;
+      box-shadow: var(--shadow-soft);
+      transition: all 0.2s ease;
+    }
+
+    .slider-arrow:hover {
+      background: var(--orange-primary);
+      color: #ffffff;
+      border-color: var(--orange-primary);
+    }
+
+    .slider-arrow:disabled {
+      opacity: 0.3;
+      pointer-events: none;
+    }
+
+    .slider-prev {
+      left: -6px;
+    }
+
+    .slider-next {
+      right: -6px;
+    }
+
+    /* ---------- DEVAMINI GÖSTER ---------- */
+    .show-more-wrap {
+      text-align: center;
+      margin-top: 28px;
+    }
+
+    @media (max-width: 980px) {
+      .player-track .player-card {
+        flex: 0 0 calc((100% - 24px) / 2);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .player-track .player-card {
+        flex: 0 0 100%;
+      }
+
+      .slider-arrow {
+        width: 38px;
+        height: 38px;
+        font-size: 20px;
+      }
+    }
+
     /* ---------- GALLERY ---------- */
     .gallery-grid {
       display: grid;
@@ -2114,7 +2207,11 @@
           </div>
           <p>2026/2027 sezonunda yeşil sahalarda Şırnak'ı temsil eden teknik kadro ve oyuncu ekibimiz.</p>
         </div>
-        <div class="squad-grid" id="squadGrid"></div>
+        <div class="player-slider">
+          <button type="button" class="slider-arrow slider-prev" id="teamPrev" aria-label="Önceki oyuncu">‹</button>
+          <div class="player-track" id="squadGrid"></div>
+          <button type="button" class="slider-arrow slider-next" id="teamNext" aria-label="Sonraki oyuncu">›</button>
+        </div>
       </div>
     </section>
 
@@ -2128,6 +2225,9 @@
           </div>
         </div>
         <div class="squad-grid" id="mgmtGrid"></div>
+        <div class="show-more-wrap">
+          <button type="button" class="btn btn-outline" id="mgmtToggleBtn" style="display:none;">Devamını Göster</button>
+        </div>
       </div>
     </section>
 
@@ -2816,10 +2916,50 @@
       </div>
     </div>
   `).join('');
+      updateTeamSlider();
     }
 
+    // Kadro slaytı: yanlardaki oklarla oyuncular arasında kaydırma
+    function teamSliderStep() {
+      const track = document.getElementById('squadGrid');
+      const card = track && track.querySelector('.player-card');
+      return card ? card.getBoundingClientRect().width + 24 : (track ? track.clientWidth : 300);
+    }
+    function updateTeamArrows() {
+      const track = document.getElementById('squadGrid');
+      const prev = document.getElementById('teamPrev');
+      const next = document.getElementById('teamNext');
+      if (!track || !prev || !next) return;
+      prev.disabled = track.scrollLeft <= 2;
+      next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+    }
+    function updateTeamSlider() {
+      const track = document.getElementById('squadGrid');
+      const prev = document.getElementById('teamPrev');
+      const next = document.getElementById('teamNext');
+      if (!track || !prev || !next) return;
+      const overflow = track.scrollWidth - track.clientWidth > 4;
+      track.classList.toggle('no-overflow', !overflow);
+      prev.style.display = overflow ? 'flex' : 'none';
+      next.style.display = overflow ? 'flex' : 'none';
+      updateTeamArrows();
+    }
+    (function bindTeamSlider() {
+      const track = document.getElementById('squadGrid');
+      const prev = document.getElementById('teamPrev');
+      const next = document.getElementById('teamNext');
+      if (!track || !prev || !next) return;
+      prev.addEventListener('click', () => track.scrollBy({ left: -teamSliderStep(), behavior: 'smooth' }));
+      next.addEventListener('click', () => track.scrollBy({ left: teamSliderStep(), behavior: 'smooth' }));
+      track.addEventListener('scroll', updateTeamArrows, { passive: true });
+      window.addEventListener('resize', updateTeamSlider);
+    })();
+
+    let mgmtExpanded = false;
+    const MGMT_VISIBLE = 4;
     function renderManagement() {
-      document.getElementById('mgmtGrid').innerHTML = management.map((m, i) => `
+      const list = mgmtExpanded ? management : management.slice(0, MGMT_VISIBLE);
+      document.getElementById('mgmtGrid').innerHTML = list.map((m, i) => `
     <div class="player-card">
       <div class="player-image-wrap">
         ${m.photo ? `<img src="${m.photo}" style="width:100%;height:100%;object-fit:cover;">` : `<span class="player-ball-icon">🛡️</span>`}
@@ -2831,7 +2971,20 @@
       </div>
     </div>
   `).join('');
+      const btn = document.getElementById('mgmtToggleBtn');
+      if (btn) {
+        if (management.length > MGMT_VISIBLE) {
+          btn.style.display = 'inline-block';
+          btn.textContent = mgmtExpanded ? 'Daha Az Göster' : 'Devamını Göster';
+        } else {
+          btn.style.display = 'none';
+        }
+      }
     }
+    document.getElementById('mgmtToggleBtn').addEventListener('click', () => {
+      mgmtExpanded = !mgmtExpanded;
+      renderManagement();
+    });
 
     renderNews();
     renderTicker();
