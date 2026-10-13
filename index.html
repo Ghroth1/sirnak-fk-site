@@ -1765,14 +1765,26 @@
       cursor: grab;
     }
 
-    .mgmt-drag-item.dragging,
-    .team-drag-item.dragging {
-      opacity: 0.45;
+    .sortable-ghost {
+      opacity: 0.4;
+      background: rgba(255, 255, 255, 0.05);
+      box-shadow: inset 0 0 0 1px var(--orange-primary);
     }
 
-    .mgmt-drag-item.drag-over,
-    .team-drag-item.drag-over {
-      box-shadow: inset 0 2px 0 var(--orange-primary);
+    .sortable-chosen {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    #adminMgmtList img,
+    #adminTeamList img {
+      -webkit-user-drag: none;
+      user-select: none;
+      pointer-events: none;
+    }
+
+    #adminMgmtList span,
+    #adminTeamList span {
+      user-select: none;
     }
 
     .drag-handle {
@@ -2407,6 +2419,7 @@
   <div class="toast" id="toast" style="display:none;"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.4/Sortable.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     // ---------- CROP TOOL (Cropper.js) ----------
@@ -2754,11 +2767,11 @@
       } catch (e) { }
       try {
         let manData = await fetchTable('management', { column: 'id', ascending: true });
-        if (manData && manData.length) { management = manData; renderManagement(); got = true; }
+        if (manData && manData.length) { management = manData; renderManagement(); if (typeof renderAdminMgmtList === 'function') renderAdminMgmtList(); got = true; }
       } catch (e) { }
       try {
         let teamData = await fetchTable('team', { column: 'id', ascending: true });
-        if (teamData && teamData.length) { team = teamData; renderTeam(); got = true; }
+        if (teamData && teamData.length) { team = teamData; renderTeam(); if (typeof renderAdminTeamList === 'function') renderAdminTeamList(); got = true; }
       } catch (e) { }
       try {
         let tickData = await fetchTable('ticker');
@@ -3480,56 +3493,29 @@
           document.getElementById('cancelMgmtEdit').style.display = 'inline-block';
         });
       });
-      bindDragDropList({
-        listId: 'adminMgmtList',
-        itemClass: 'mgmt-drag-item',
-        arr: management,
-        key: 'management',
-        renderHome: renderManagement,
-        renderList: renderAdminMgmtList
-      });
+      initSortable('adminMgmtList', management, 'management', renderManagement, renderAdminMgmtList);
     }
 
-    let dragListIdx = null;
-    let dragArmedItem = null;
-    function bindDragDropList(cfg) {
-      document.querySelectorAll('#' + cfg.listId + ' .' + cfg.itemClass).forEach(item => {
-        item.addEventListener('mousedown', (e) => {
-          dragArmedItem = (e.target.closest && e.target.closest('.drag-handle')) ? item : null;
-        });
-        item.addEventListener('dragstart', (e) => {
-          if (dragArmedItem !== item) { e.preventDefault(); return; }
-          dragListIdx = parseInt(item.dataset.idx);
-          item.classList.add('dragging');
-          if (e.dataTransfer) {
-            e.dataTransfer.effectAllowed = 'move';
-            try { e.dataTransfer.setData('text/plain', String(dragListIdx)); } catch (_) { }
-          }
-        });
-        item.addEventListener('dragend', () => {
-          dragArmedItem = null;
-          item.classList.remove('dragging');
-          document.querySelectorAll('#' + cfg.listId + ' .' + cfg.itemClass).forEach(x => x.classList.remove('drag-over'));
-        });
-        item.addEventListener('dragover', (e) => {
-          e.preventDefault();
-          if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
-          item.classList.add('drag-over');
-        });
-        item.addEventListener('dragleave', () => { item.classList.remove('drag-over'); });
-        item.addEventListener('drop', (e) => {
-          e.preventDefault();
-          item.classList.remove('drag-over');
-          const targetIdx = parseInt(item.dataset.idx);
-          if (dragListIdx === null || isNaN(dragListIdx) || dragListIdx === targetIdx) { dragListIdx = null; return; }
-          const moved = cfg.arr.splice(dragListIdx, 1)[0];
-          cfg.arr.splice(targetIdx, 0, moved);
-          dragListIdx = null;
-          saveData(cfg.key, cfg.arr);
-          cfg.renderHome();
-          cfg.renderList();
+    function initSortable(listId, arr, key, renderHome, renderList) {
+      const el = document.getElementById(listId);
+      if (!el || typeof Sortable === 'undefined') return;
+      if (el.__sortable) { el.__sortable.destroy(); el.__sortable = null; }
+      el.__sortable = Sortable.create(el, {
+        animation: 150,
+        ghostClass: 'sortable-ghost',
+        chosenClass: 'sortable-chosen',
+        filter: '.news-edit, .news-delete',
+        onEnd(evt) {
+          const oldIdx = parseInt(evt.oldIndex);
+          const newIdx = parseInt(evt.newIndex);
+          if (isNaN(oldIdx) || isNaN(newIdx) || oldIdx === newIdx) return;
+          const moved = arr.splice(oldIdx, 1)[0];
+          arr.splice(newIdx, 0, moved);
+          saveData(key, arr);
+          renderHome();
+          renderList();
           showToast('Sıralama güncellendi.');
-        });
+        }
       });
     }
 
@@ -3660,14 +3646,7 @@
           document.getElementById('cancelTeamEdit').style.display = 'inline-block';
         });
       });
-      bindDragDropList({
-        listId: 'adminTeamList',
-        itemClass: 'team-drag-item',
-        arr: team,
-        key: 'team',
-        renderHome: renderTeam,
-        renderList: renderAdminTeamList
-      });
+      initSortable('adminTeamList', team, 'team', renderTeam, renderAdminTeamList);
     }
 
     </script>
