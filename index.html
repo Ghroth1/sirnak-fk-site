@@ -1760,6 +1760,36 @@
       background: rgba(255, 255, 255, 0.02);
     }
 
+    .mgmt-drag-item,
+    .team-drag-item {
+      cursor: grab;
+    }
+
+    .mgmt-drag-item.dragging,
+    .team-drag-item.dragging {
+      opacity: 0.45;
+    }
+
+    .mgmt-drag-item.drag-over,
+    .team-drag-item.drag-over {
+      box-shadow: inset 0 2px 0 var(--orange-primary);
+    }
+
+    .drag-handle {
+      cursor: grab;
+      color: var(--navy-muted);
+      font-size: 15px;
+      line-height: 1;
+      letter-spacing: -2px;
+      margin-right: 10px;
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .drag-handle:active {
+      cursor: grabbing;
+    }
+
     .admin-news-item .news-title {
       flex: 1;
       font-weight: 600;
@@ -2692,9 +2722,11 @@
     // Supabase'e taşınması ilk açılışta otomatik yapılır, mevcut uzak veri asla ezilmez.
     const MIGRATED_KEY = 'sirnak_migrated';
 
-    async function fetchTable(tableName, mapFn) {
+    async function fetchTable(tableName, order) {
       if (!supabaseClient) return null;
-      const { data, error } = await supabaseClient.from(tableName).select('*').order('created_at', { ascending: false });
+      const col = (order && order.column) || 'created_at';
+      const asc = order ? !!order.ascending : false;
+      const { data, error } = await supabaseClient.from(tableName).select('*').order(col, { ascending: asc });
       if (error) return null;
       return data;
     }
@@ -2721,11 +2753,11 @@
         if (annData && annData.length) { announcements = annData; renderAnnouncements(); got = true; }
       } catch (e) { }
       try {
-        let manData = await fetchTable('management');
+        let manData = await fetchTable('management', { column: 'id', ascending: true });
         if (manData && manData.length) { management = manData; renderManagement(); got = true; }
       } catch (e) { }
       try {
-        let teamData = await fetchTable('team');
+        let teamData = await fetchTable('team', { column: 'id', ascending: true });
         if (teamData && teamData.length) { team = teamData; renderTeam(); got = true; }
       } catch (e) { }
       try {
@@ -3414,7 +3446,8 @@
       document.getElementById('adminMgmtList').innerHTML = management.length === 0
         ? '<p style="color:var(--navy-muted);font-size:13px;">Henüz üye yok.</p>'
         : management.map((m, i) => `
-      <div class="admin-news-item">
+      <div class="admin-news-item mgmt-drag-item" draggable="true" data-idx="${i}">
+        <span class="drag-handle" title="Sıralamak için sürükleyin">⋮⋮</span>
         ${m.photo ? `<img src="${m.photo}" style="width:40px;height:40px;object-fit:cover;border-radius:4px;margin-right:12px;flex-shrink:0;">` : ''}
         <span class="news-title">${m.name}</span>
         <span class="news-meta">${m.role}</span>
@@ -3445,6 +3478,57 @@
           document.getElementById('addMgmtBtn').textContent = 'Güncelle';
           showMgmtPreview(m.photo || '');
           document.getElementById('cancelMgmtEdit').style.display = 'inline-block';
+        });
+      });
+      bindDragDropList({
+        listId: 'adminMgmtList',
+        itemClass: 'mgmt-drag-item',
+        arr: management,
+        key: 'management',
+        renderHome: renderManagement,
+        renderList: renderAdminMgmtList
+      });
+    }
+
+    let dragListIdx = null;
+    let dragArmedItem = null;
+    function bindDragDropList(cfg) {
+      document.querySelectorAll('#' + cfg.listId + ' .' + cfg.itemClass).forEach(item => {
+        item.addEventListener('mousedown', (e) => {
+          dragArmedItem = (e.target.closest && e.target.closest('.drag-handle')) ? item : null;
+        });
+        item.addEventListener('dragstart', (e) => {
+          if (dragArmedItem !== item) { e.preventDefault(); return; }
+          dragListIdx = parseInt(item.dataset.idx);
+          item.classList.add('dragging');
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = 'move';
+            try { e.dataTransfer.setData('text/plain', String(dragListIdx)); } catch (_) { }
+          }
+        });
+        item.addEventListener('dragend', () => {
+          dragArmedItem = null;
+          item.classList.remove('dragging');
+          document.querySelectorAll('#' + cfg.listId + ' .' + cfg.itemClass).forEach(x => x.classList.remove('drag-over'));
+        });
+        item.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+          item.classList.add('drag-over');
+        });
+        item.addEventListener('dragleave', () => { item.classList.remove('drag-over'); });
+        item.addEventListener('drop', (e) => {
+          e.preventDefault();
+          item.classList.remove('drag-over');
+          const targetIdx = parseInt(item.dataset.idx);
+          if (dragListIdx === null || isNaN(dragListIdx) || dragListIdx === targetIdx) { dragListIdx = null; return; }
+          const moved = cfg.arr.splice(dragListIdx, 1)[0];
+          cfg.arr.splice(targetIdx, 0, moved);
+          dragListIdx = null;
+          saveData(cfg.key, cfg.arr);
+          cfg.renderHome();
+          cfg.renderList();
+          showToast('Sıralama güncellendi.');
         });
       });
     }
@@ -3542,7 +3626,8 @@
       document.getElementById('adminTeamList').innerHTML = team.length === 0
         ? '<p style="color:var(--navy-muted);font-size:13px;">Henüz oyuncu yok.</p>'
         : team.map((t, i) => `
-      <div class="admin-news-item">
+      <div class="admin-news-item team-drag-item" draggable="true" data-idx="${i}">
+        <span class="drag-handle" title="Sıralamak için sürükleyin">⋮⋮</span>
         ${t.photo ? `<img src="${t.photo}" style="width:40px;height:40px;object-fit:cover;border-radius:4px;margin-right:12px;flex-shrink:0;">` : ''}
         <span class="news-title">${t.name}</span>
         <span class="news-meta">${t.role}</span>
@@ -3574,6 +3659,14 @@
           showTeamPreview(t.photo || '');
           document.getElementById('cancelTeamEdit').style.display = 'inline-block';
         });
+      });
+      bindDragDropList({
+        listId: 'adminTeamList',
+        itemClass: 'team-drag-item',
+        arr: team,
+        key: 'team',
+        renderHome: renderTeam,
+        renderList: renderAdminTeamList
       });
     }
 
