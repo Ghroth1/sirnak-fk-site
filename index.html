@@ -1263,6 +1263,73 @@
       background-image: repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.03) 0 2px, transparent 2px 14px);
     }
 
+    /* Çoklu haber görseli slaytı */
+    .np-controls {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .np-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(10, 15, 35, 0.5);
+      color: #ffffff;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      line-height: 1;
+      z-index: 3;
+      pointer-events: auto;
+      transition: background 0.15s ease;
+    }
+
+    .np-arrow:hover {
+      background: rgba(10, 15, 35, 0.85);
+    }
+
+    .np-prev {
+      left: 10px;
+    }
+
+    .np-next {
+      right: 10px;
+    }
+
+    .np-dots {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 10px;
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      z-index: 3;
+    }
+
+    .np-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.45);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      pointer-events: auto;
+      transition: background 0.15s ease;
+    }
+
+    .np-dot.active {
+      background: #ffffff;
+    }
+
     .modal-close {
       position: absolute;
       top: 16px;
@@ -2280,14 +2347,10 @@
             <textarea id="adminBody" placeholder="Haberin detaylı metni..."></textarea>
           </div>
           <div class="admin-form-group">
-            <label>Haber Görseli</label>
+            <label>Haber Görselleri</label>
             <input type="file" id="newsPhoto" accept="image/*" style="padding:8px;">
-            <div id="newsPhotoPreview" style="display:none;margin-top:10px;">
-              <img id="newsPhotoPreviewImg"
-                style="width:120px;height:80px;object-fit:cover;border-radius:6px;border:1px solid var(--border-color);vertical-align:middle;">
-              <button type="button" class="btn btn-outline" id="newsPhotoRemove"
-                style="padding:6px 12px;font-size:12px;margin-left:8px;">Görseli Kaldır</button>
-            </div>
+            <p style="font-size:11px;color:var(--navy-muted);margin-top:6px;">Birden fazla görsel ekleyebilirsiniz: her seferinde bir dosya seçin, kırparken diğerlerine eklenir. İlk görsel kapak olarak gösterilir.</p>
+            <div id="newsPhotoList" style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;"></div>
           </div>
           <button class="btn btn-solid" id="addNewsBtn">Haberi Yayınla</button>
         </div>
@@ -2657,18 +2720,59 @@
     // ---------- RENDER ----------
     const arrowSvg = '<svg viewBox="0 0 12 12" fill="none" style="display:inline-block; vertical-align:middle;"><path d="M2 6h8M6 2l4 4-4 4" stroke="currentColor" stroke-width="1.6"/></svg>';
 
+    // Görsel tek ise data-URL (string), birden fazla ise JSON dizi string'i olarak `photo`'da saklanır.
+    function newsPhotos(n) {
+      if (!n) return [];
+      if (Array.isArray(n.photos) && n.photos.length) return n.photos;
+      const p = n.photo;
+      if (Array.isArray(p)) return p;
+      if (typeof p === 'string' && p) {
+        if (p.charAt(0) === '[') {
+          try { const arr = JSON.parse(p); if (Array.isArray(arr)) return arr; } catch (_) { }
+          return [];
+        }
+        return [p];
+      }
+      return [];
+    }
+    function newsCover(n) { const ps = newsPhotos(n); return ps.length ? ps[0] : ''; }
+    function sliderControlsHTML(total, current) {
+      if (total <= 1) return '';
+      const dots = Array.from({ length: total }, (_, k) => `<span class="np-dot${k === current ? ' active' : ''}" data-i="${k}"></span>`).join('');
+      return '<button type="button" class="np-arrow np-prev" aria-label="Önceki görsel">‹</button>' +
+        '<button type="button" class="np-arrow np-next" aria-label="Sonraki görsel">›</button>' +
+        '<div class="np-dots">' + dots + '</div>';
+    }
+    function movePhoto(host, list, i) {
+      if (!host || !list || !list.length) return;
+      const idx = ((i % list.length) + list.length) % list.length;
+      host.style.backgroundImage = "url('" + list[idx] + "')";
+      host.dataset.photoIdx = String(idx);
+      host.querySelectorAll('.np-dot').forEach((d, k) => d.classList.toggle('active', k === idx));
+    }
+    function photoListFor(host) {
+      if (!host) return [];
+      if (host.classList.contains('modal-media')) return modalPhotos;
+      const card = host.closest('.news-card');
+      if (!card) return [];
+      return newsPhotos(news[card.dataset.idx]);
+    }
+
     function renderNews() {
-      document.getElementById('newsGrid').innerHTML = news.map((n, i) => `
+      document.getElementById('newsGrid').innerHTML = news.map((n, i) => {
+        const cover = newsCover(n);
+        const total = newsPhotos(n).length;
+        return `
     <article class="news-card" data-idx="${i}" tabindex="0">
-      <div class="news-image" ${n.photo ? `style="background-image:url('${n.photo}');background-size:cover;background-position:center;"` : ''}><span class="news-category">${n.tag}</span></div>
+      <div class="news-image" data-photo-idx="0" ${cover ? `style="background-image:url('${cover}');background-size:cover;background-position:center;"` : ''}><span class="news-category">${n.tag}</span>${sliderControlsHTML(total, 0)}</div>
       <div class="news-body">
         <span class="news-date mono">${n.date}</span>
         <h3>${n.title}</h3>
         <p>${n.excerpt}</p>
         <span class="news-readmore">Devamını Oku ${arrowSvg}</span>
       </div>
-    </article>
-  `).join('');
+    </article>`;
+      }).join('');
     }
 
     function renderTicker() {
@@ -2828,20 +2932,31 @@
     // ---------- NEWS MODAL ----------
     const overlay = document.getElementById('modalOverlay');
     const modalBody = document.getElementById('modalBody');
+    let modalPhotos = [];
     document.getElementById('newsGrid').addEventListener('click', (e) => {
+      if (e.target.closest('.np-arrow, .np-dot')) return;
       const card = e.target.closest('.news-card');
       if (!card) return;
       const n = news[card.dataset.idx];
       const media = document.querySelector('.modal .modal-media');
-      if (n.photo) {
+      const ps = newsPhotos(n);
+      modalPhotos = ps;
+      const oldControls = media.querySelector('.np-controls');
+      if (oldControls) oldControls.remove();
+      if (ps.length) {
         media.classList.add('with-photo');
-        media.style.backgroundImage = `url('${n.photo}')`;
+        media.style.backgroundImage = `url('${ps[0]}')`;
         media.style.backgroundSize = 'cover';
         media.style.backgroundPosition = 'center';
       } else {
         media.classList.remove('with-photo');
         media.style.backgroundImage = '';
       }
+      const ctrl = document.createElement('div');
+      ctrl.className = 'np-controls';
+      if (ps.length > 1) ctrl.innerHTML = sliderControlsHTML(ps.length, 0);
+      media.appendChild(ctrl);
+      media.dataset.photoIdx = '0';
       modalBody.innerHTML = `
     <span class="card-date mono">${n.date} · ${n.tag}</span>
     <h3>${n.title}</h3>
@@ -2852,6 +2967,28 @@
     document.getElementById('modalClose').addEventListener('click', () => overlay.classList.remove('open'));
     overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.classList.remove('open'); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') overlay.classList.remove('open'); });
+
+    document.addEventListener('click', (e) => {
+      const arrow = e.target.closest('.np-arrow');
+      if (arrow) {
+        e.stopPropagation();
+        const host = arrow.closest('.news-image') || arrow.closest('.modal-media');
+        const list = host ? photoListFor(host) : [];
+        if (!list || list.length < 2) return;
+        const current = (host.dataset.photoIdx !== undefined) ? parseInt(host.dataset.photoIdx) : 0;
+        const dir = arrow.classList.contains('np-prev') ? -1 : 1;
+        movePhoto(host, list, current + dir);
+        return;
+      }
+      const dot = e.target.closest('.np-dot');
+      if (dot) {
+        e.stopPropagation();
+        const host = dot.closest('.news-image') || dot.closest('.modal-media');
+        const list = host ? photoListFor(host) : [];
+        if (!list || list.length < 2) return;
+        movePhoto(host, list, parseInt(dot.dataset.i));
+      }
+    });
 
     // ---------- TOAST ----------
     function showToast(msg) { /* Kaldırıldı */ }
@@ -2954,6 +3091,13 @@
           if (el) el.style.display = 'none';
         });
         document.getElementById('tab-' + tab.dataset.tab).style.display = 'block';
+        if (tab.dataset.tab === 'addNews') {
+          const editing = document.getElementById('addNewsBtn').dataset.edit;
+          if (editing === undefined || editing === '') {
+            newsPendingPhotos = [];
+            renderNewsPhotoList();
+          }
+        }
         if (tab.dataset.tab === 'managePhotos') renderAdminPhotoList();
         if (tab.dataset.tab === 'manageAnnounce') renderAdminAnnList();
         if (tab.dataset.tab === 'manageMgmt') renderAdminMgmtList();
@@ -2988,48 +3132,48 @@
         btn.addEventListener('click', () => {
           const idx = parseInt(btn.dataset.idx);
           editNewsIdx = idx;
-          newsPhotoRemoved = false;
           const n = news[idx];
           document.getElementById('adminTag').value = n.tag;
           document.getElementById('adminDate').value = '';
           document.getElementById('adminTitle').value = n.title;
           document.getElementById('adminExcerpt').value = n.excerpt;
           document.getElementById('adminBody').value = n.body;
-          showNewsPreview(n.photo || '');
           document.querySelector('[data-tab="addNews"]').click();
           document.getElementById('addNewsBtn').textContent = 'Güncelle';
           document.getElementById('addNewsBtn').dataset.edit = idx;
+          newsPendingPhotos = newsPhotos(n).slice();
+          renderNewsPhotoList();
         });
       });
     }
 
     let editNewsIdx = null;
-    let newsPhotoRemoved = false;
-    let newsCroppedPhoto = null;
+    let newsPendingPhotos = [];
     const newsPhotoInput = document.getElementById('newsPhoto');
-    const newsPhotoPreview = document.getElementById('newsPhotoPreview');
-    const newsPhotoPreviewImg = document.getElementById('newsPhotoPreviewImg');
 
-    function showNewsPreview(src) {
-      if (!src) { newsPhotoPreview.style.display = 'none'; return; }
-      newsPhotoPreview.style.display = 'block';
-      newsPhotoPreviewImg.src = src;
+    function renderNewsPhotoList() {
+      const listEl = document.getElementById('newsPhotoList');
+      listEl.innerHTML = newsPendingPhotos.map((src, i) => `
+    <div class="npl-item" style="position:relative;display:inline-block;">
+      <img src="${src}" style="width:120px;height:80px;object-fit:cover;border-radius:6px;border:1px solid var(--border-color);display:block;">
+      <button type="button" class="btn btn-outline npl-remove" data-i="${i}" title="Görseli kaldır"
+        style="position:absolute;top:4px;right:4px;padding:2px 8px;font-size:11px;line-height:1.4;">✕</button>
+    </div>`).join('');
     }
+    document.getElementById('newsPhotoList').addEventListener('click', (e) => {
+      const rm = e.target.closest('.npl-remove');
+      if (!rm) return;
+      newsPendingPhotos.splice(parseInt(rm.dataset.i), 1);
+      renderNewsPhotoList();
+    });
     newsPhotoInput.addEventListener('change', () => {
       const file = newsPhotoInput.files[0];
       if (file) {
         openCropModal(file, (dataUrl) => {
-          newsCroppedPhoto = dataUrl;
-          showNewsPreview(dataUrl);
-          newsPhotoRemoved = false;
+          newsPendingPhotos.push(dataUrl);
+          renderNewsPhotoList();
         }, undefined, 16 / 9);
       }
-    });
-    document.getElementById('newsPhotoRemove').addEventListener('click', () => {
-      newsPhotoInput.value = '';
-      newsCroppedPhoto = null;
-      showNewsPreview('');
-      newsPhotoRemoved = true;
     });
 
     document.getElementById('addNewsBtn').addEventListener('click', () => {
@@ -3044,21 +3188,23 @@
       }
       const editIdxRaw = document.getElementById('addNewsBtn').dataset.edit;
       const editIdx = (editIdxRaw !== undefined && editIdxRaw !== '') ? parseInt(editIdxRaw) : null;
-      const file = newsPhotoInput.files[0];
-      const finish = (photo) => {
+      const photo = newsPendingPhotos.length === 1
+        ? newsPendingPhotos[0]
+        : (newsPendingPhotos.length > 1 ? JSON.stringify(newsPendingPhotos) : '');
+      const finish = (resolvedPhoto) => {
         const newsItem = { tag, date, title, excerpt, body };
         if (editIdx !== null) {
-          const cur = news[editIdx];
+          const cur = news[editIdx] || {};
           news[editIdx] = {
             ...newsItem,
-            photo: photo !== undefined ? photo
-              : (newsPhotoRemoved ? '' : (cur.photo || ''))
+            photo: resolvedPhoto !== undefined ? resolvedPhoto
+              : (validateNewsPhoto(cur.photo) ? cur.photo : '')
           };
           delete document.getElementById('addNewsBtn').dataset.edit;
           document.getElementById('addNewsBtn').textContent = 'Haberi Yayınla';
           showToast('Haber güncellendi!');
         } else {
-          newsItem.photo = photo || '';
+          newsItem.photo = resolvedPhoto || '';
           news.unshift(newsItem);
           showToast('Haber başarıyla yayınlandı!');
         }
@@ -3072,21 +3218,24 @@
         const tagSelect = document.getElementById('adminTag');
         tagSelect.selectedIndex = 0;
         newsPhotoInput.value = '';
-        showNewsPreview('');
-        newsPhotoRemoved = false;
-        newsCroppedPhoto = null;
+        newsPendingPhotos = [];
+        renderNewsPhotoList();
         editNewsIdx = null;
       };
-      if (newsCroppedPhoto) {
-        finish(newsCroppedPhoto);
-      } else if (file) {
-        const reader = new FileReader();
-        reader.onload = (ev) => finish(ev.target.result);
-        reader.readAsDataURL(file);
+      if (photo) {
+        finish(photo);
       } else {
         finish(editIdx !== null ? undefined : '');
       }
     });
+
+    function validateNewsPhoto(p) {
+      if (!p || typeof p !== 'string' || p.length === 0) return false;
+      if (p.charAt(0) === '[') {
+        try { const arr = JSON.parse(p); return Array.isArray(arr) && arr.length > 0; } catch (_) { return false; }
+      }
+      return true;
+    }
 
     // ---------- PHOTO MANAGEMENT ----------
     let pendingPhotos = [];
