@@ -12,6 +12,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
     rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.css">
   <style>
     :root {
       /* Soft premium light design theme matching the club logo */
@@ -1470,6 +1471,121 @@
       flex: 1;
     }
 
+    /* ---------- CROP MODAL (Cropper.js) ---------- */
+    .crop-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 10, 11, 0.9);
+      backdrop-filter: blur(8px);
+      z-index: 260;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .crop-overlay.open {
+      display: flex;
+    }
+
+    .crop-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      width: 100%;
+      max-width: 720px;
+      animation: modalIn .25s ease;
+    }
+
+    .crop-box .crop-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .crop-box .crop-header h3 {
+      font-family: 'Lexend Deca', sans-serif;
+      font-size: 16px;
+      margin: 0;
+    }
+
+    .crop-box .crop-header .admin-close {
+      background: none;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      color: var(--navy-muted);
+      width: 28px;
+      height: 28px;
+      cursor: pointer;
+    }
+
+    .crop-box .crop-header .admin-close:hover {
+      border-color: var(--orange-primary);
+      color: var(--orange-primary);
+    }
+
+    .crop-stage {
+      background: #0b0d11;
+      max-height: 58vh;
+      overflow: hidden;
+    }
+
+    .crop-stage img {
+      display: block;
+      max-width: 100%;
+    }
+
+    .crop-tools {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .crop-tools label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      font-size: 12px;
+      color: var(--navy-muted);
+      font-weight: 600;
+    }
+
+    .crop-tools input[type="range"] {
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .crop-tools button {
+      background: var(--navy-dark);
+      border: 1px solid var(--border-color);
+      color: var(--paper);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .crop-tools button:hover {
+      border-color: var(--orange-primary);
+      color: var(--orange-primary);
+    }
+
+    .crop-actions {
+      display: flex;
+      gap: 10px;
+      padding: 16px 20px;
+    }
+
+    .crop-actions button {
+      flex: 1;
+    }
+
     /* ---------- ADMIN PANEL ---------- */
     .admin-overlay {
       position: fixed;
@@ -2050,6 +2166,28 @@
     </div>
   </div>
 
+  <!-- CROP MODAL -->
+  <div class="crop-overlay" id="cropOverlay">
+    <div class="crop-box">
+      <div class="crop-header">
+        <h3>Fotoğrafı Kırp / Düzenle</h3>
+        <button class="admin-close" id="cropCloseBtn" aria-label="Kapat">✕</button>
+      </div>
+      <div class="crop-stage">
+        <img id="cropImage" alt="Kırpılacak fotoğraf">
+      </div>
+      <div class="crop-tools">
+        <button type="button" id="cropRotateL">⟲ 90°</button>
+        <button type="button" id="cropRotateR">⟳ 90°</button>
+        <label>Yakınlaştır <input type="range" id="cropZoom" min="0" max="100" value="50"></label>
+      </div>
+      <div class="crop-actions">
+        <button class="btn btn-outline" id="cropSkipBtn">Vazgeç</button>
+        <button class="btn btn-solid" id="cropConfirmBtn">Kırp ve Kullan</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ADMIN PANEL -->
   <div class="admin-overlay" id="adminOverlay">
     <div class="admin-panel">
@@ -2197,7 +2335,10 @@
                 style="padding:6px 12px;font-size:12px;">Fotoğrafı Kaldır</button>
             </div>
           </div>
-          <button class="btn btn-solid" id="addMgmtBtn">Üye Ekle</button>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <button class="btn btn-solid" id="addMgmtBtn">Üye Ekle</button>
+            <button type="button" class="btn btn-outline" id="cancelMgmtEdit" style="display:none;">Vazgeç</button>
+          </div>
           <div class="admin-news-list" id="adminMgmtList" style="margin-top:20px;"></div>
         </div>
         <!-- TAKIM KADROSU YÖNET -->
@@ -2222,7 +2363,10 @@
                 style="padding:6px 12px;font-size:12px;">Fotoğrafı Kaldır</button>
             </div>
           </div>
-          <button class="btn btn-solid" id="addTeamBtn">Oyuncu Ekle</button>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+            <button class="btn btn-solid" id="addTeamBtn">Oyuncu Ekle</button>
+            <button type="button" class="btn btn-outline" id="cancelTeamEdit" style="display:none;">Vazgeç</button>
+          </div>
           <div class="admin-news-list" id="adminTeamList" style="margin-top:20px;"></div>
         </div>
       </div>
@@ -2231,8 +2375,73 @@
 
   <div class="toast" id="toast" style="display:none;"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/cropperjs@1.6.2/dist/cropper.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
+    // ---------- CROP TOOL (Cropper.js) ----------
+    let cropper = null;
+    let cropFileUrl = null;
+    let cropCallback = null;
+    let cropSkipCallback = null;
+
+    function showCropModal(show) {
+      document.getElementById('cropOverlay').classList.toggle('open', show);
+      if (!show && cropper) { cropper.destroy(); cropper = null; }
+    }
+
+    function closeCropModal() {
+      showCropModal(false);
+      if (cropFileUrl) { URL.revokeObjectURL(cropFileUrl); cropFileUrl = null; }
+    }
+
+    function openCropModal(file, onUse, onSkip) {
+      cropCallback = onUse || null;
+      cropSkipCallback = onSkip || null;
+      if (cropFileUrl) { URL.revokeObjectURL(cropFileUrl); cropFileUrl = null; }
+      cropFileUrl = URL.createObjectURL(file);
+      const img = document.getElementById('cropImage');
+      img.src = cropFileUrl;
+      showCropModal(true);
+      img.onload = () => {
+        if (cropper) { cropper.destroy(); cropper = null; }
+        cropper = new Cropper(img, {
+          viewMode: 1,
+          dragMode: 'crop',
+          autoCropArea: 0.9,
+          restore: false,
+          guides: true,
+          center: true,
+          background: false,
+          toggleDragModeOnDblclick: false
+        });
+        document.getElementById('cropZoom').value = 50;
+      };
+    }
+
+    document.getElementById('cropCloseBtn').addEventListener('click', () => {
+      closeCropModal();
+      if (cropSkipCallback) cropSkipCallback();
+    });
+    document.getElementById('cropSkipBtn').addEventListener('click', () => {
+      closeCropModal();
+      if (cropSkipCallback) cropSkipCallback();
+    });
+    document.getElementById('cropRotateL').addEventListener('click', () => { if (cropper) cropper.rotate(-90); });
+    document.getElementById('cropRotateR').addEventListener('click', () => { if (cropper) cropper.rotate(90); });
+    document.getElementById('cropZoom').addEventListener('input', (e) => {
+      if (!cropper) return;
+      const v = parseFloat(e.target.value);
+      cropper.zoomTo(Math.pow(2, (v - 50) / 25));
+    });
+    document.getElementById('cropConfirmBtn').addEventListener('click', () => {
+      if (!cropper) return;
+      const canvas = cropper.getCroppedCanvas({ maxWidth: 1600, maxHeight: 1600, imageSmoothingQuality: 'high' });
+      let dataUrl;
+      try { dataUrl = canvas.toDataURL('image/jpeg', 0.85); } catch (e) { dataUrl = canvas.toDataURL(); }
+      closeCropModal();
+      if (cropCallback) cropCallback(dataUrl);
+    });
+
     // ---------- SUPABASE ----------
     const SUPABASE_URL = 'https://uuzngpwhmghjqijetjrs.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_jll0aCH2y66E9AkgvjNtdA_tCs4NCXR';
@@ -2724,6 +2933,7 @@
 
     let editNewsIdx = null;
     let newsPhotoRemoved = false;
+    let newsCroppedPhoto = null;
     const newsPhotoInput = document.getElementById('newsPhoto');
     const newsPhotoPreview = document.getElementById('newsPhotoPreview');
     const newsPhotoPreviewImg = document.getElementById('newsPhotoPreviewImg');
@@ -2736,13 +2946,16 @@
     newsPhotoInput.addEventListener('change', () => {
       const file = newsPhotoInput.files[0];
       if (file) {
-        const reader = new FileReader();
-        reader.onload = (ev) => { showNewsPreview(ev.target.result); newsPhotoRemoved = false; };
-        reader.readAsDataURL(file);
+        openCropModal(file, (dataUrl) => {
+          newsCroppedPhoto = dataUrl;
+          showNewsPreview(dataUrl);
+          newsPhotoRemoved = false;
+        });
       }
     });
     document.getElementById('newsPhotoRemove').addEventListener('click', () => {
       newsPhotoInput.value = '';
+      newsCroppedPhoto = null;
       showNewsPreview('');
       newsPhotoRemoved = true;
     });
@@ -2789,9 +3002,12 @@
         newsPhotoInput.value = '';
         showNewsPreview('');
         newsPhotoRemoved = false;
+        newsCroppedPhoto = null;
         editNewsIdx = null;
       };
-      if (file) {
+      if (newsCroppedPhoto) {
+        finish(newsCroppedPhoto);
+      } else if (file) {
         const reader = new FileReader();
         reader.onload = (ev) => finish(ev.target.result);
         reader.readAsDataURL(file);
@@ -2804,17 +3020,19 @@
     let pendingPhotos = [];
 
     document.getElementById('photoUpload').addEventListener('change', (e) => {
-      const files = e.target.files;
-      if (!files.length) return;
-      Array.from(files).forEach(file => {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          pendingPhotos.push({ name: '', title: file.name.replace(/\.[^.]+$/, ''), src: ev.target.result, date: new Date().toLocaleDateString('tr-TR') });
-          renderPendingPhotos();
-        };
-        reader.readAsDataURL(file);
-      });
+      const files = Array.from(e.target.files);
       e.target.value = '';
+      if (!files.length) return;
+      let i = 0;
+      const processNext = () => {
+        if (i >= files.length) { renderPendingPhotos(); return; }
+        const file = files[i++];
+        openCropModal(file, (dataUrl) => {
+          pendingPhotos.push({ name: '', title: file.name.replace(/\.[^.]+$/, ''), src: dataUrl, date: new Date().toLocaleDateString('tr-TR') });
+          processNext();
+        }, () => { processNext(); });
+      };
+      processNext();
     });
 
     function renderPendingPhotos() {
@@ -2962,9 +3180,10 @@
             fileInput.addEventListener('change', () => {
               const file = fileInput.files[0];
               if (file) {
-                const reader = new FileReader();
-                reader.onload = (ev) => { editingPhotoSrc = ev.target.result; renderAdminPhotoList(); };
-                reader.readAsDataURL(file);
+                openCropModal(file, (dataUrl) => {
+                  editingPhotoSrc = dataUrl;
+                  renderAdminPhotoList();
+                });
               }
             });
           }
@@ -3063,6 +3282,7 @@
     // ---------- MANAGEMENT BOARD MANAGEMENT ----------
     let editMgmtIdx = null;
     let editMgmtPhotoRemoved = false;
+    let mgmtCroppedPhoto = null;
     const mgmtPhotoInput = document.getElementById('mgmtPhoto');
     const mgmtPhotoPreview = document.getElementById('mgmtPhotoPreview');
     const mgmtPhotoPreviewImg = document.getElementById('mgmtPhotoPreviewImg');
@@ -3075,16 +3295,16 @@
     mgmtPhotoInput.addEventListener('change', () => {
       const file = mgmtPhotoInput.files[0];
       if (file) {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          showMgmtPreview(ev.target.result);
+        openCropModal(file, (dataUrl) => {
+          mgmtCroppedPhoto = dataUrl;
+          showMgmtPreview(dataUrl);
           editMgmtPhotoRemoved = false;
-        };
-        reader.readAsDataURL(file);
+        });
       }
     });
     document.getElementById('mgmtPhotoRemove').addEventListener('click', () => {
       mgmtPhotoInput.value = '';
+      mgmtCroppedPhoto = null;
       showMgmtPreview('');
       editMgmtPhotoRemoved = true;
     });
@@ -3105,6 +3325,8 @@
         mgmtPhotoInput.value = '';
         showMgmtPreview('');
         editMgmtPhotoRemoved = false;
+        mgmtCroppedPhoto = null;
+        document.getElementById('cancelMgmtEdit').style.display = 'none';
       };
       const file = mgmtPhotoInput.files[0];
       const finish = (photo) => {
@@ -3123,13 +3345,27 @@
         }
         saveAndRender();
       };
-      if (file) {
+      if (mgmtCroppedPhoto) {
+        finish(mgmtCroppedPhoto);
+      } else if (file) {
         const reader = new FileReader();
         reader.onload = (ev) => finish(ev.target.result);
         reader.readAsDataURL(file);
       } else {
         finish(editMgmtIdx !== null ? undefined : '');
       }
+    });
+
+    document.getElementById('cancelMgmtEdit').addEventListener('click', () => {
+      editMgmtIdx = null;
+      editMgmtPhotoRemoved = false;
+      mgmtCroppedPhoto = null;
+      document.getElementById('mgmtName').value = '';
+      document.getElementById('mgmtRole').value = '';
+      document.getElementById('addMgmtBtn').textContent = 'Üye Ekle';
+      mgmtPhotoInput.value = '';
+      showMgmtPreview('');
+      document.getElementById('cancelMgmtEdit').style.display = 'none';
     });
 
     function renderAdminMgmtList() {
@@ -3160,11 +3396,13 @@
           const idx = parseInt(btn.dataset.idx);
           editMgmtIdx = idx;
           editMgmtPhotoRemoved = false;
+          mgmtCroppedPhoto = null;
           const m = management[idx];
           document.getElementById('mgmtName').value = m.name;
           document.getElementById('mgmtRole').value = m.role;
           document.getElementById('addMgmtBtn').textContent = 'Güncelle';
           showMgmtPreview(m.photo || '');
+          document.getElementById('cancelMgmtEdit').style.display = 'inline-block';
         });
       });
     }
@@ -3172,6 +3410,7 @@
     // ---------- TEAM SQUAD MANAGEMENT ----------
     let editTeamIdx = null;
     let editTeamPhotoRemoved = false;
+    let teamCroppedPhoto = null;
     const teamPhotoInput = document.getElementById('teamPhoto');
     const teamPhotoPreview = document.getElementById('teamPhotoPreview');
     const teamPhotoPreviewImg = document.getElementById('teamPhotoPreviewImg');
@@ -3184,16 +3423,16 @@
     teamPhotoInput.addEventListener('change', () => {
       const file = teamPhotoInput.files[0];
       if (file) {
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          showTeamPreview(ev.target.result);
+        openCropModal(file, (dataUrl) => {
+          teamCroppedPhoto = dataUrl;
+          showTeamPreview(dataUrl);
           editTeamPhotoRemoved = false;
-        };
-        reader.readAsDataURL(file);
+        });
       }
     });
     document.getElementById('teamPhotoRemove').addEventListener('click', () => {
       teamPhotoInput.value = '';
+      teamCroppedPhoto = null;
       showTeamPreview('');
       editTeamPhotoRemoved = true;
     });
@@ -3214,6 +3453,8 @@
         teamPhotoInput.value = '';
         showTeamPreview('');
         editTeamPhotoRemoved = false;
+        teamCroppedPhoto = null;
+        document.getElementById('cancelTeamEdit').style.display = 'none';
       };
       const file = teamPhotoInput.files[0];
       const finish = (photo) => {
@@ -3232,13 +3473,27 @@
         }
         saveAndRender();
       };
-      if (file) {
+      if (teamCroppedPhoto) {
+        finish(teamCroppedPhoto);
+      } else if (file) {
         const reader = new FileReader();
         reader.onload = (ev) => finish(ev.target.result);
         reader.readAsDataURL(file);
       } else {
         finish(editTeamIdx !== null ? undefined : '');
       }
+    });
+
+    document.getElementById('cancelTeamEdit').addEventListener('click', () => {
+      editTeamIdx = null;
+      editTeamPhotoRemoved = false;
+      teamCroppedPhoto = null;
+      document.getElementById('teamName').value = '';
+      document.getElementById('teamRole').value = '';
+      document.getElementById('addTeamBtn').textContent = 'Oyuncu Ekle';
+      teamPhotoInput.value = '';
+      showTeamPreview('');
+      document.getElementById('cancelTeamEdit').style.display = 'none';
     });
 
     function renderAdminTeamList() {
@@ -3269,11 +3524,13 @@
           const idx = parseInt(btn.dataset.idx);
           editTeamIdx = idx;
           editTeamPhotoRemoved = false;
+          teamCroppedPhoto = null;
           const t = team[idx];
           document.getElementById('teamName').value = t.name;
           document.getElementById('teamRole').value = t.role;
           document.getElementById('addTeamBtn').textContent = 'Güncelle';
           showTeamPreview(t.photo || '');
+          document.getElementById('cancelTeamEdit').style.display = 'inline-block';
         });
       });
     }
