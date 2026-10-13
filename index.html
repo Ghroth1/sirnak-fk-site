@@ -2170,12 +2170,13 @@
   <div class="crop-overlay" id="cropOverlay">
     <div class="crop-box">
       <div class="crop-header">
-        <h3>Fotoğrafı Kırp / Düzenle</h3>
+        <h3>Fotoğrafı Yerleştir / Kırp</h3>
         <button class="admin-close" id="cropCloseBtn" aria-label="Kapat">✕</button>
       </div>
       <div class="crop-stage">
         <img id="cropImage" alt="Kırpılacak fotoğraf">
       </div>
+      <p style="font-size:12px;color:var(--navy-muted);margin:0;padding:10px 20px 0;">Fotoğrafı, görüneceği alana göre sürükleyip çerçeveye oturtun; gerekirse yakınlaştırıp döndürün. Hazır olduğunda “Kırp ve Kullan”a basın.</p>
       <div class="crop-tools">
         <button type="button" id="cropRotateL">⟲ 90°</button>
         <button type="button" id="cropRotateR">⟳ 90°</button>
@@ -2381,6 +2382,7 @@
     // ---------- CROP TOOL (Cropper.js) ----------
     let cropper = null;
     let cropFileUrl = null;
+    let cropOriginalFile = null;
     let cropCallback = null;
     let cropSkipCallback = null;
 
@@ -2392,19 +2394,23 @@
     function closeCropModal() {
       showCropModal(false);
       if (cropFileUrl) { URL.revokeObjectURL(cropFileUrl); cropFileUrl = null; }
+      cropOriginalFile = null;
     }
 
-    function openCropModal(file, onUse, onSkip) {
+    function openCropModal(file, onUse, onSkip, aspectRatio) {
       cropCallback = onUse || null;
       cropSkipCallback = onSkip || null;
       if (cropFileUrl) { URL.revokeObjectURL(cropFileUrl); cropFileUrl = null; }
       cropFileUrl = URL.createObjectURL(file);
+      cropOriginalFile = file;
       const img = document.getElementById('cropImage');
+      img.removeAttribute('src');
       img.src = cropFileUrl;
       showCropModal(true);
-      img.onload = () => {
+      const initCrop = () => {
+        if (typeof Cropper === 'undefined') { cropper = null; return; }
         if (cropper) { cropper.destroy(); cropper = null; }
-        cropper = new Cropper(img, {
+        const opts = {
           viewMode: 1,
           dragMode: 'crop',
           autoCropArea: 0.9,
@@ -2413,8 +2419,19 @@
           center: true,
           background: false,
           toggleDragModeOnDblclick: false
-        });
-        document.getElementById('cropZoom').value = 50;
+        };
+        if (typeof aspectRatio === 'number' && aspectRatio > 0) opts.aspectRatio = aspectRatio;
+        try {
+          cropper = new Cropper(img, opts);
+          document.getElementById('cropZoom').value = 50;
+        } catch (e) { cropper = null; }
+      };
+      img.onload = () => { initCrop(); };
+      if (img.complete && img.naturalWidth) initCrop();
+      img.onerror = () => {
+        showToast('Görsel yüklenemedi. Lütfen başka bir dosya seçin.');
+        closeCropModal();
+        if (cropSkipCallback) cropSkipCallback();
       };
     }
 
@@ -2434,12 +2451,22 @@
       cropper.zoomTo(Math.pow(2, (v - 50) / 25));
     });
     document.getElementById('cropConfirmBtn').addEventListener('click', () => {
-      if (!cropper) return;
-      const canvas = cropper.getCroppedCanvas({ maxWidth: 1600, maxHeight: 1600, imageSmoothingQuality: 'high' });
-      let dataUrl;
-      try { dataUrl = canvas.toDataURL('image/jpeg', 0.85); } catch (e) { dataUrl = canvas.toDataURL(); }
-      closeCropModal();
-      if (cropCallback) cropCallback(dataUrl);
+      if (cropper) {
+        const canvas = cropper.getCroppedCanvas({ maxWidth: 1600, maxHeight: 1600, imageSmoothingQuality: 'high' });
+        let dataUrl;
+        try { dataUrl = canvas.toDataURL('image/jpeg', 0.85); } catch (e) { dataUrl = canvas.toDataURL(); }
+        closeCropModal();
+        if (cropCallback) cropCallback(dataUrl);
+      } else if (cropOriginalFile) {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          closeCropModal();
+          if (cropCallback) cropCallback(ev.target.result);
+        };
+        reader.readAsDataURL(cropOriginalFile);
+      } else {
+        showToast('Lütfen bir fotoğraf seçin.');
+      }
     });
 
     // ---------- SUPABASE ----------
@@ -2950,7 +2977,7 @@
           newsCroppedPhoto = dataUrl;
           showNewsPreview(dataUrl);
           newsPhotoRemoved = false;
-        });
+        }, undefined, 16 / 9);
       }
     });
     document.getElementById('newsPhotoRemove').addEventListener('click', () => {
@@ -3030,7 +3057,7 @@
         openCropModal(file, (dataUrl) => {
           pendingPhotos.push({ name: '', title: file.name.replace(/\.[^.]+$/, ''), src: dataUrl, date: new Date().toLocaleDateString('tr-TR') });
           processNext();
-        }, () => { processNext(); });
+        }, () => { processNext(); }, 1);
       };
       processNext();
     });
@@ -3183,7 +3210,7 @@
                 openCropModal(file, (dataUrl) => {
                   editingPhotoSrc = dataUrl;
                   renderAdminPhotoList();
-                });
+                }, undefined, 1);
               }
             });
           }
@@ -3299,7 +3326,7 @@
           mgmtCroppedPhoto = dataUrl;
           showMgmtPreview(dataUrl);
           editMgmtPhotoRemoved = false;
-        });
+        }, undefined, 1);
       }
     });
     document.getElementById('mgmtPhotoRemove').addEventListener('click', () => {
@@ -3427,7 +3454,7 @@
           teamCroppedPhoto = dataUrl;
           showTeamPreview(dataUrl);
           editTeamPhotoRemoved = false;
-        });
+        }, undefined, 1);
       }
     });
     document.getElementById('teamPhotoRemove').addEventListener('click', () => {
