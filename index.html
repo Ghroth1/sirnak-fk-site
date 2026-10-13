@@ -1226,7 +1226,7 @@
     .modal {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
-      max-width: 640px;
+      max-width: 720px;
       width: 100%;
       animation: modalIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
       border-radius: var(--radius);
@@ -1250,6 +1250,13 @@
       height: 220px;
       background: linear-gradient(135deg, var(--navy-primary), var(--orange-primary));
       position: relative;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .modal-media.with-photo {
+      height: auto;
+      aspect-ratio: 16 / 9;
     }
 
     .modal-media.with-photo::after {
