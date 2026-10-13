@@ -2323,7 +2323,7 @@
             </div>
             <div class="admin-form-group">
               <label for="mgmtRole">Görevi</label>
-              <input type="text" id="mgmtRole" placeholder="Kulüp Başkanı">
+              <input type="text" id="mgmtRole" placeholder="Görevi giriniz (ör. Kulüp Başkanı)">
             </div>
           </div>
           <div class="admin-form-group">
@@ -3335,12 +3335,27 @@
       showMgmtPreview('');
       editMgmtPhotoRemoved = true;
     });
+    ['mgmtName', 'mgmtRole'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', (e) => { e.target.style.borderColor = ''; });
+    });
 
     document.getElementById('addMgmtBtn').addEventListener('click', () => {
-      const name = document.getElementById('mgmtName').value.trim();
-      const role = document.getElementById('mgmtRole').value.trim();
-      if (!name || !role) {
-        showToast('Lütfen tüm alanları doldurun!');
+      const nameEl = document.getElementById('mgmtName');
+      const roleEl = document.getElementById('mgmtRole');
+      const name = nameEl.value.trim();
+      const role = roleEl.value.trim();
+      if (!name) {
+        showToast('Lütfen ad soyad girin.');
+        nameEl.focus();
+        nameEl.style.borderColor = '#e74c3c';
+        setTimeout(() => { nameEl.style.borderColor = ''; }, 2500);
+        return;
+      }
+      if (!role) {
+        showToast('Görevi giriniz! (ör. Kulüp Başkanı)');
+        roleEl.focus();
+        roleEl.style.borderColor = '#e74c3c';
+        setTimeout(() => { roleEl.style.borderColor = ''; }, 2500);
         return;
       }
       const saveAndRender = () => {
